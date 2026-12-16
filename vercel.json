@@ -8,14 +8,14 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:ruta*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "manosvivas-liart.vercel.app"
         }
       ],
-      "destination": "https://senia-amazonia.vercel.app/:ruta*",
+      "destination": "https://senia-amazonia.vercel.app/$1",
       "permanent": false
     }
   ],
