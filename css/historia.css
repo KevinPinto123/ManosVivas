@@ -8,7 +8,7 @@
 /* =================== historia de la pieza =================== */
 .tapa { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: #0B1F10; color: #F4F7EC; }
 .tapa__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: respira 14s ease-in-out infinite alternate; }
-@keyframes respira { to { transform: scale(1.1); } }
+@keyframes respira { to { transform: scale(1.05); } }
 .tapa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 31, 16, .5), transparent 22%, transparent 38%, rgba(11, 31, 16, .94) 88%); }
 .tapa__marca { position: absolute; z-index: 2; top: calc(18px + env(safe-area-inset-top, 0px)); left: var(--lado); display: flex; gap: 9px; align-items: center; font: 700 21px/1 var(--display); letter-spacing: -.03em; text-decoration: none; color: #123F1B; background: #F4F7EC; border-radius: 999px; padding: 8px 16px 8px 10px; }
 .tapa__marca img { width: 26px; height: 28px; }
@@ -27,7 +27,15 @@
 
 .materia, .lugar { position: relative; min-height: 80vh; display: grid; align-items: end; overflow: hidden; background: #0B1F10; color: #F4F7EC; }
 .materia img, .lugar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.2); transition: transform 2s var(--curva); }
-.visto > img { transform: none; }
+.visto > img, .visto > picture img { transform: none; }
+.tapa picture img, .materia picture img { object-position: 100% 70%; }
+@media (max-width: 760px) { .tapa picture img, .materia picture img { object-position: 50% 50%; } }
+@media (min-width: 761px) {
+  .tapa::after { background: linear-gradient(90deg, rgba(11, 31, 16, .88), rgba(11, 31, 16, .5) 36%, transparent 62%), linear-gradient(transparent 55%, rgba(11, 31, 16, .6)); }
+  /* una foto de celular es vertical: ocupa su mitad en vez de estirarse */
+  .tapa--foto .tapa__img { left: 50%; width: 50%; }
+  .tapa--foto::after { background: linear-gradient(90deg, #0B1F10 50%, transparent 66%); }
+}
 .materia::after, .lugar::after { content: ""; position: absolute; inset: 25% 0 0; background: linear-gradient(transparent, rgba(11, 31, 16, .92)); }
 .materia div, .lugar div { position: relative; z-index: 1; padding: 0 var(--lado) clamp(28px, 5vw, 64px); }
 .materia h2, .lugar h2 { font-size: clamp(34px, 6vw, 84px); font-weight: 800; letter-spacing: -.035em; max-width: 15ch; overflow-wrap: anywhere; }

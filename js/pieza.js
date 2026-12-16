@@ -76,7 +76,7 @@
   function pintar(d) {
     const h = d.h;
     const tipo = H.TIPOS[h.tipo];
-    const imagen = d.foto || H.ruta(d.demo ? d.p.img : tipo.img);
+    const alt = esc(d.foto ? 'Foto de ' + h.nombre : 'Imagen referencial: ' + tipo.t.toLowerCase());
     const corto = d.demo ? d.a.corto : h.autora.split(' ')[0];
     const titulo = h.nombre + ', de las manos de ' + h.autora;
     document.title = titulo + ' · SenIA';
@@ -90,8 +90,8 @@
     const otras = d.demo ? semilla.productos.filter((x) => x.id !== d.p.id) : semilla.productos;
 
     raiz.innerHTML = `
-    <section class="tapa">
-      <img class="tapa__img" src="${esc(imagen)}" alt="${esc(d.foto ? 'Foto de ' + h.nombre : 'Imagen referencial: ' + tipo.t.toLowerCase())}">
+    <section class="tapa${d.foto ? ' tapa--foto' : ''}">
+      ${d.foto ? `<img class="tapa__img" src="${esc(d.foto)}" alt="${alt}">` : H.escena(d.demo ? d.p.img : tipo.img, `class="tapa__img" alt="${alt}"`)}
       <a class="tapa__marca" href="index.html"><img src="img/Logo_vector.svg" alt="" width="28" height="30">SenIA</a>
       <div class="tapa__in">
         <h1>${esc(h.nombre)}</h1>
@@ -104,7 +104,7 @@
     ${datos ? `<ul class="datos">${datos}</ul>` : ''}
 
     <section class="materia">
-      <img src="${H.ruta(tipo.extra)}" alt="" loading="lazy">
+      ${H.escena(tipo.extra, 'alt="" loading="lazy"')}
       <div>
         <h2>${h.materiales ? esc(h.materiales) : 'Hecho a mano'}</h2>
         ${d.demo ? `<p>${esc(d.t.bioeconomia)}</p>` : ''}

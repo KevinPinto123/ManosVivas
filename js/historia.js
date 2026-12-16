@@ -30,6 +30,12 @@ window.MV = window.MV || {};
   };
 
   const ruta = (img) => 'img/web/' + img + '.webp';
+  // Fotos con encuadre horizontal y vertical, para verlas a pantalla completa sin estirarlas.
+  const ESCENAS = { canasta: 1, cantaro: 1, bolso: 1, cuenco: 1, collar: 1, semillas: 1, 'telar-v': 0 };
+  function escena(img, atributos) {
+    if (!(img in ESCENAS)) return `<img src="${ruta(img)}" ${atributos}>`;
+    return `<picture><source media="(max-width: 760px)" srcset="${ruta(ESCENAS[img] ? img + '-alta' : img)}"><img src="${ruta(img + '-ancha')}" ${atributos}></picture>`;
+  }
 
   function base() {
     const l = window.location;
@@ -336,7 +342,7 @@ window.MV = window.MV || {};
   }
 
   MV.historia = {
-    TIPOS, MAX, ruta, base, normalizar, codificar, decodificar, enlaceHistoria, enlaceGuardada, enlaceProducto, deProducto,
+    TIPOS, MAX, ruta, escena, base, normalizar, codificar, decodificar, enlaceHistoria, enlaceGuardada, enlaceProducto, deProducto,
     matriz, qrSvg, etiqueta, descargar, imprimir, reducirFoto, enlaceWhatsApp,
     misHistorias, guardarHistoria, borrarHistoria,
   };

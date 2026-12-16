@@ -65,22 +65,23 @@ try {
         <a class="btn btn--claro" href="pieza.html?p=p1">Ver una historia</a>
       </div>
     </div>
-    <a class="colgante" id="colgante" href="pieza.html?p=p1" aria-label="Abrir la historia del collar de huayruro y achira">
-      <span class="colgante__cuerda" aria-hidden="true"></span>
-      <span class="colgante__tarjeta">
-        <img src="img/web/collar-800.webp" alt="" width="640" height="800">
+    <div class="colgante" id="colgante">
+      <a class="colgante__tarjeta" href="pieza.html?p=p1" draggable="false" aria-label="Abrir la historia del collar de huayruro y achira">
+        <span class="colgante__ojal" aria-hidden="true"></span>
+        <img src="img/web/collar-800.webp" alt="" width="640" height="800" draggable="false">
         <span class="colgante__qr" data-qr="p1"></span>
         <b>Escanéame</b>
-      </span>
-    </a>
+      </a>
+      <svg class="colgante__cuerda" width="1" height="1" aria-hidden="true"><path d="M0 0V80"/><path d="M0 0V80"/></svg>
+    </div>
   </section>
 
   <!-- tres preguntas que hoy nadie responde -->
   <section class="fijo preguntas" id="preguntas" aria-label="Lo que hoy no se sabe de una pieza">
     <div class="fijo__marco">
-      <figure class="pregunta"><img src="img/web/canasta.webp" alt="Canasta tejida en crema y verde" loading="lazy"><h2>¿Quién la hizo?</h2></figure>
-      <figure class="pregunta"><img src="img/web/cantaro.webp" alt="Cántaro de cerámica en crema y verde" loading="lazy"><h2>¿Dónde nació?</h2></figure>
-      <figure class="pregunta"><img src="img/web/semillas.webp" alt="Semillas rojas y negras sobre madera" loading="lazy"><h2>¿Cuánto trabajo lleva?</h2></figure>
+      <figure class="pregunta"><picture><source media="(max-width: 760px)" srcset="img/web/canasta-alta.webp"><img src="img/web/canasta-ancha.webp" alt="Canasta tejida en crema y verde" loading="lazy"></picture><h2>¿Quién la hizo?</h2></figure>
+      <figure class="pregunta"><picture><source media="(max-width: 760px)" srcset="img/web/cantaro-alta.webp"><img src="img/web/cantaro-ancha.webp" alt="Cántaro de cerámica en crema y verde" loading="lazy"></picture><h2>¿Dónde nació?</h2></figure>
+      <figure class="pregunta"><picture><source media="(max-width: 760px)" srcset="img/web/semillas-alta.webp"><img src="img/web/semillas-ancha.webp" alt="Collar de semillas rojas y negras sobre madera" loading="lazy"></picture><h2>¿Cuánto trabajo lleva?</h2></figure>
     </div>
   </section>
 
@@ -218,6 +219,7 @@ try {
 <script src="js/semilla.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/historia.js"></script>
+<script src="js/colgante.js"></script>
 <script src="js/landing.js"></script>
 </body>
 </html>

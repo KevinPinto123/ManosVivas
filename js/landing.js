@@ -1,6 +1,6 @@
 /* SenIA · Landing
  * Escenas fijas guiadas por el scroll, el tejido que se vuelve QR, la etiqueta
- * que se mece y un teléfono que reproduce la aritmética real de la demo:
+ * que se puede arrastrar y un teléfono que reproduce la aritmética real de la demo:
  * 80 − 22 − 13 − 20 = 25. Con prefers-reduced-motion todo se ve en su estado final.
  */
 (function () {
@@ -112,29 +112,8 @@
   if (reducido) pintarTrama(1);
   cuadro();
 
-  /* --- la etiqueta se mece, y más si la mueves --------------------------------------- */
-  var col = q('#colgante'), portada = q('.portada');
-  if (!reducido) {
-    var ang = 5, vel = 0, px = null, enVista = true;
-    portada.addEventListener('pointermove', function (e) {
-      if (px !== null) vel += Math.max(-1.2, Math.min(1.2, (e.clientX - px) * -.012));
-      px = e.clientX;
-    });
-    portada.addEventListener('pointerleave', function () { px = null; });
-    var mecer = function () {
-      if (!enVista) return;
-      vel += -ang * .0022; vel *= .993;
-      ang = Math.max(-14, Math.min(14, ang + vel));
-      if (Math.abs(ang) < .4 && Math.abs(vel) < .02) vel += .05; // nunca queda del todo quieta
-      col.style.setProperty('--giro', ang.toFixed(2) + 'deg');
-      requestAnimationFrame(mecer);
-    };
-    new IntersectionObserver(function (es) {
-      var antes = enVista; enVista = es[es.length - 1].isIntersecting;
-      if (enVista && !antes) requestAnimationFrame(mecer);
-    }).observe(portada);
-    requestAnimationFrame(mecer);
-  }
+  /* --- la etiqueta cuelga quieta; solo se mueve si la arrastran --------------------- */
+  MV.colgante.montar(q('#colgante'), q('.portada'), reducido);
 
   /* --- aparición --------------------------------------------------------------------- */
   var items = todos('.rev, .mosaico figure');

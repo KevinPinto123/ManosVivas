@@ -1,8 +1,12 @@
 # Imágenes de SenIA
 
 Todas las páginas salen de seis imágenes originales en `img/`. De ellas se hicieron los recortes y
-las versiones ligeras (`.webp`) de `img/web/`, que son las que se muestran. Las terminadas en
-`-800` miden 800 px de ancho como máximo.
+las versiones ligeras (`.webp`) de `img/web/`, que son las que se muestran. Los recortes se ampliaron
+con Real-ESRGAN para que se vean nítidos, así que parte de la textura fina es reconstruida.
+
+Las que se ven a pantalla completa tienen dos encuadres: `-ancha` (2400 × 1300, con la pieza a la
+derecha y sitio para el texto a la izquierda) y `-alta` (1080 × 2000, para celular). `collar-800` es
+la versión ligera del collar.
 
 Para cambiar una imagen, genera o toma la nueva, guárdala en `img/` con el **nombre exacto** y la
 **proporción** indicada, y vuelve a exportar los `.webp` que salen de ella con el mismo nombre y
@@ -10,12 +14,13 @@ tamaño. Cambiar solo el `.jpg` no cambia lo que se ve en la página.
 
 | Original | Versiones en `img/web/` |
 |---|---|
-| `portada.jpg` | `portada`, `portada-m`, `manos`, `manos-2`, `telar`, `telar-v` |
+| `portada.jpg` | `portada`, `portada-m`, `manos`, `manos-2`, `telar`, `telar-v`, `telar-v-ancha` |
 | `pilar-negocio.jpg` | Ninguna por ahora |
-| `pilar-marca.jpg` | `collar`, `collar-800`, `collar-detalle`, `semillas` |
-| `pilar-mercado.jpg` | `bolso`, `canasta`, `cantaro`, `cesta`, `cuenco` |
+| `pilar-marca.jpg` | `collar`, `collar-800`, `collar-detalle`, `semillas`, y `collar` y `semillas` en `-ancha` y `-alta` |
+| `pilar-mercado.jpg` | `bolso`, `canasta`, `cantaro`, `cesta`, `cuenco`; todas menos `cesta` también en `-ancha` y `-alta` |
 | `rosa-dia.jpg` | `rosa-800`, `rio-tarde`, `semillas-cuencos` |
 | `pieza-trazabilidad.jpg` | `tejido`, `tejido-hebra` |
+
 ## Reglas antes de generar
 
 - **No generes rostros de mujeres indígenas.** Un retrato inventado de una persona real de la

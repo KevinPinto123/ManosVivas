@@ -20,15 +20,20 @@
 @keyframes sube { from { transform: translateY(115%) rotate(3deg); } }
 .portada__lead { font-size: clamp(18px, 1.7vw, 23px); max-width: 34ch; margin: 22px 0 28px; }
 
-/* etiqueta que cuelga y se mece */
-.colgante { position: absolute; z-index: 3; top: -14px; right: max(6vw, var(--lado)); width: clamp(190px, 19vw, 290px); text-decoration: none; color: #123F1B; transform-origin: 50% 0; transform: rotate(var(--giro, 0deg)); }
-.js .colgante { animation: cae 1.3s .7s cubic-bezier(.3, 1.35, .5, 1) both; }
-@keyframes cae { from { translate: 0 -115%; } }
-.colgante__cuerda { display: block; width: 3px; height: clamp(50px, 9vh, 110px); margin: 0 auto -20px; background: repeating-linear-gradient(170deg, #E8D9B0 0 5px, #B99C61 5px 7px); position: relative; z-index: 1; }
-.colgante__tarjeta { display: block; background: #F4F7EC; border-radius: 16px; padding: 12px 12px 14px; box-shadow: 0 30px 60px rgba(0, 0, 0, .45); }
+/* etiqueta que cuelga del ojal; js/colgante.js la mueve solo al arrastrarla */
+.colgante { position: absolute; z-index: 3; top: -14px; right: max(6vw, var(--lado)); width: clamp(190px, 19vw, 290px); }
+.js .colgante { animation: aparece .8s .5s both; }
+@keyframes aparece { from { opacity: 0; } }
+.colgante__tarjeta { display: block; position: relative; margin-top: clamp(44px, 7.5vh, 92px); background: #F4F7EC; color: #123F1B; text-decoration: none; border-radius: 16px; padding: 36px 12px 14px; box-shadow: 0 30px 60px rgba(0, 0, 0, .45); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .25s; }
+.colgante.viva .colgante__tarjeta { will-change: transform; }
+.colgante.agarrada .colgante__tarjeta { cursor: grabbing; box-shadow: 0 46px 80px rgba(0, 0, 0, .55); }
+.colgante__ojal { position: absolute; top: 10px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #16301A; box-shadow: 0 0 0 3px #C9D3AE; }
 .colgante__tarjeta img { width: 100%; height: auto; aspect-ratio: 5/4; object-fit: cover; object-position: 50% 78%; border-radius: 8px; }
 .colgante__qr { display: block; margin-top: 10px; }
 .colgante b { display: block; text-align: center; font: 700 19px/1 var(--display); margin-top: 10px; }
+.colgante__cuerda { position: absolute; left: 50%; top: 0; overflow: visible; pointer-events: none; }
+.colgante__cuerda path { fill: none; stroke: #A98B50; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.colgante__cuerda path + path { stroke: #EBDDB6; stroke-width: 2.6; stroke-dasharray: 5 3; stroke-linecap: butt; }
 
 /* ---------- escenas fijas ---------- */
 .fijo { position: relative; background: #0B1F10; color: #E8EDD6; }
@@ -38,11 +43,12 @@
 
 .pregunta { margin: 0; position: relative; overflow: hidden; isolation: isolate; }
 .pregunta img { width: 100%; height: 70vh; object-fit: cover; }
-.pregunta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, transparent 30%, rgba(11, 31, 16, .82)); }
+.pregunta img { object-position: 100% 82%; }
+.pregunta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 31, 16, .86), rgba(11, 31, 16, .5) 34%, transparent 58%), linear-gradient(transparent 60%, rgba(11, 31, 16, .5)); }
 .pregunta h2 { position: absolute; z-index: 1; left: var(--lado); right: 20px; bottom: clamp(28px, 7vh, 80px); font-size: clamp(50px, 11vw, 176px); font-weight: 800; line-height: .88; letter-spacing: -.04em; max-width: 8ch; }
 .js .pregunta { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--v, 0)) * 100%) 0 0 0); }
 .js .pregunta:first-child { clip-path: none; }
-.js .pregunta img { height: 100%; transform: scale(calc(1.18 - .18 * var(--v, 0))); }
+.js .pregunta img { height: 100%; transform: scale(calc(1.08 - .08 * var(--v, 0))); }
 .js .pregunta h2 { transform: translateY(calc((1 - var(--v, 0)) * 60px)); }
 
 .trama .fijo__marco { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 5vw, 90px); padding: 24px var(--lado); }
@@ -190,11 +196,13 @@
   .portada__in { padding-top: 290px; }
   .portada h1 { font-size: clamp(48px, 17.5vw, 96px); }
   .colgante { width: 136px; right: 22px; }
-  .colgante__cuerda { height: 44px; }
-  .colgante__tarjeta { padding: 8px 8px 10px; border-radius: 12px; }
+  .colgante__tarjeta { margin-top: 32px; padding: 26px 8px 10px; border-radius: 12px; }
+  .colgante__ojal { top: 7px; width: 12px; height: 12px; margin-left: -6px; }
   .colgante__tarjeta img { aspect-ratio: 5/3; }
   .colgante__qr { margin-top: 6px; }
   .colgante b { font-size: 15px; margin-top: 7px; }
+  .pregunta img { object-position: 50% 50%; }
+  .pregunta::after { background: linear-gradient(transparent 42%, rgba(11, 31, 16, .9) 82%); }
   .trama .fijo__marco { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 20px; }
   .trama canvas { width: min(100%, calc(100svh - 360px)); justify-self: center; grid-row: 1; }
   .trama h2 { min-height: 1.9em; margin-bottom: 14px; }
