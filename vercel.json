@@ -6,6 +6,19 @@
   "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:ruta*",
+      "has": [
+        {
+          "type": "host",
+          "value": "manosvivas-liart.vercel.app"
+        }
+      ],
+      "destination": "https://senia-amazonia.vercel.app/:ruta*",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/img/(.*)",

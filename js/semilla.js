@@ -324,15 +324,15 @@ MV.crearSemilla = function crearSemilla() {
   msg('a5', -5, 19, 3, 'bot', { tipo: 'texto', texto: 'Anotado. ¿Quieres que la publique en el Mercado con foto?' });
 
   return {
-    version: 7,
+    version: 8,
     config: {
       moneda: 'S/',
       tarifaHora: 10,
-      enlaceMercado: 'https://manosvivas-liart.vercel.app/demo.html#mercado',
+      enlaceMercado: 'https://senia-amazonia.vercel.app/demo.html#mercado',
     },
     asociacion: {
-      nombre: 'Asociación de Mujeres Artesanas “Manos Vivas”',
-      corto: 'Manos Vivas',
+      nombre: 'Red de Artesanas SenIA',
+      corto: 'Red SenIA',
       provincia: 'Condorcanqui',
       region: 'Amazonas',
       pueblos: 'Awajún y Wampís',

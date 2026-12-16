@@ -13,7 +13,7 @@ window.MV = window.MV || {};
   'use strict';
 
   // Un QR que apunte a localhost no abre en el teléfono de nadie.
-  const PRODUCCION = 'https://manosvivas-liart.vercel.app/';
+  const PRODUCCION = 'https://senia-amazonia.vercel.app/';
   const MAX = { nombre: 48, autora: 40, comunidad: 40, historia: 280, materiales: 80 };
 
   const TIPOS = {

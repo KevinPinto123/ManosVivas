@@ -29,7 +29,7 @@ window.MV = window.MV || {};
     const a = A().artesana(candidata);
     if (pasoAcceso === 'telefono') {
       return `<div class="app">
-        <div class="app__barra"><div><h3>SenIA</h3><small>Asociación Manos Vivas · Condorcanqui</small></div></div>
+        <div class="app__barra"><div><h3>SenIA</h3><small>Red de Artesanas · Condorcanqui</small></div></div>
         <div class="acceso">
           <div style="font-size:42px" aria-hidden="true"></div>
           <h3>Entra con tu número</h3>

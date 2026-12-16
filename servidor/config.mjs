@@ -3,7 +3,6 @@ const v = (n) => (process.env[n] || '').trim();
 const digitos = (t) => t.replace(/\D/g, '');
 
 export function config() {
-  const dominio = v('VERCEL_PROJECT_PRODUCTION_URL');
   return {
     token: v('WHATSAPP_TOKEN'),
     telefonoId: v('WHATSAPP_PHONE_NUMBER_ID'),
@@ -18,7 +17,7 @@ export function config() {
     vozUrl: (v('TRANSCRIPCION_URL') || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
     vozClave: v('TRANSCRIPCION_CLAVE'),
     vozModelo: v('TRANSCRIPCION_MODELO') || 'whisper-large-v3-turbo',
-    url: (v('URL_PUBLICA') || (dominio ? 'https://' + dominio : 'https://manosvivas-liart.vercel.app')).replace(/\/$/, '') + '/',
+    url: (v('URL_PUBLICA') || 'https://senia-amazonia.vercel.app').replace(/\/$/, '') + '/',
   };
 }
 

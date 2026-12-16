@@ -3,10 +3,10 @@
 Propuesta y prototipo para Impact Startup Competition 2027 · Amazonía Viva.
 Cada pieza hecha a mano lleva un QR, y el QR abre la historia de quien la hizo.
 
-En línea: https://manosvivas-liart.vercel.app
+En línea: https://senia-amazonia.vercel.app
 
-El proyecto se llamaba ManosVivas. La marca ahora es SenIA; la dirección web y el repositorio
-conservan el nombre anterior, y «Manos Vivas» es solo la asociación ficticia de la demo.
+El proyecto se llamaba ManosVivas y el repositorio conserva ese nombre. La dirección anterior,
+`manosvivas-liart.vercel.app`, redirige a la actual para que los QR ya creados sigan abriendo.
 
 | Página | Para quién | Qué hace |
 |---|---|---|

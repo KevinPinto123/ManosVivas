@@ -9,7 +9,7 @@ window.MV = window.MV || {};
 (function (MV) {
   'use strict';
 
-  const CLAVE = 'senia.estado.v7';
+  const CLAVE = 'senia.estado.v8';
   const oyentes = new Set();
   let estado = null;
   let seq = 0;
@@ -20,7 +20,7 @@ window.MV = window.MV || {};
       const crudo = localStorage.getItem(CLAVE);
       if (!crudo) return null;
       const dato = JSON.parse(crudo);
-      return dato && dato.version === 7 ? dato : null;
+      return dato && dato.version === 8 ? dato : null;
     } catch (e) { return null; }
   }
 

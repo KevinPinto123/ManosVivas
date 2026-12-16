@@ -10,7 +10,7 @@ se usa en ningún paso de este proyecto.
 2. **Crear app**, elige el caso de uso de **WhatsApp** y el portafolio comercial **Nexo**.
 3. En **Configuración de la app → Básica** copia el **identificador** y la **clave secreta**.
 4. En esa misma pantalla, como política de privacidad pon
-   `https://manosvivas-liart.vercel.app/privacidad.html`.
+   `https://senia-amazonia.vercel.app/privacidad.html`.
 
 **Crea una app nueva aunque Nexo ya tenga una.** Cada app manda sus mensajes a una sola dirección:
 si usas la que ya atiende a otro sistema, ese sistema deja de recibirlos. El conector lo revisa y se

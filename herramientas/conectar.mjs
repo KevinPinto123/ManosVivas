@@ -36,7 +36,7 @@ function anotar(k, v) {
 }
 
 const GRAPH = (env.GRAPH_URL || 'https://graph.facebook.com/' + (env.GRAPH_VERSION || 'v26.0')).replace(/\/$/, '');
-const SITIO = (env.URL_PUBLICA || 'https://manosvivas-liart.vercel.app').replace(/\/$/, '');
+const SITIO = (env.URL_PUBLICA || 'https://senia-amazonia.vercel.app').replace(/\/$/, '');
 const tokenApp = env.META_APP_ID + '|' + env.META_APP_SECRET;
 
 async function meta(ruta, token = env.WHATSAPP_TOKEN, cuerpo) {
