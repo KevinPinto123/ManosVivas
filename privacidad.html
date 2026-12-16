@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacidad · SenIA</title>
+<meta name="description" content="Qué guarda SenIA, para qué y cómo borrarlo.">
+<meta name="theme-color" content="#123F1B">
+<link rel="icon" type="image/svg+xml" href="img/Logo_vector.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/historia.css">
+<script>
+try {
+  var t = localStorage.getItem('senia.tema');
+  if (t === 'claro') document.documentElement.setAttribute('data-theme', 'light');
+  else if (t === 'oscuro') document.documentElement.setAttribute('data-theme', 'dark');
+} catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera__in">
+    <a class="marca" href="index.html"><img src="img/Logo_vector.svg" alt="" width="34" height="36">SenIA</a>
+  </div>
+</header>
+
+<main class="feria texto">
+  <h1>Tus datos son tuyos.</h1>
+  <p>SenIA es un prototipo. Esto es lo que guarda, para qué y cómo borrarlo.</p>
+
+  <h2>Si creas un QR en esta web</h2>
+  <p>No guardamos ni la historia ni la foto. La historia viaja dentro del propio código y la foto se queda en tu teléfono. Cualquiera que escanee el QR puede leer la historia.</p>
+
+  <h2>Si le escribes a SenIA por WhatsApp</h2>
+  <p>Guardamos tu número o identificador de WhatsApp, tu nombre de perfil, el nombre y la comunidad que nos digas, las ventas y los gastos que anotes, tus piezas con su foto, y los pedidos.</p>
+  <p>Lo usamos solo para llevar tus cuentas, mostrar tus piezas y ponerte en contacto con quien quiera comprarlas. No lo vendemos ni hacemos publicidad con tus datos.</p>
+
+  <h2>Qué pueden ver otras personas</h2>
+  <p>De cada pieza que publicas se ven la foto, tu nombre, tu comunidad, la historia, el precio y las horas. Tus cuentas no se muestran a nadie.</p>
+  <p>Tu número solo se lo damos a quien te hizo un pedido, y solo si lo aceptas. Si tú pides una pieza, le damos tu nombre y tu número a quien la hizo.</p>
+
+  <h2>Quién más interviene</h2>
+  <p>Los mensajes pasan por WhatsApp, de Meta. Los datos se guardan en servidores de Vercel y Upstash. Si la lectura de audios está activa, el audio se envía a un servicio de transcripción para convertirlo en texto; SenIA no conserva el audio.</p>
+
+  <h2>Cómo borrarlo</h2>
+  <p>Escribe <b>borrar mis datos</b> en el chat de SenIA. Se borran tu nombre, tus cuentas, tus piezas con sus fotos y tus pedidos. Las etiquetas que ya estén impresas seguirán mostrando el texto que llevan dentro, sin la foto.</p>
+</main>
+
+<footer class="pie"><span>Vigente desde el 16 de diciembre de 2026</span><a href="index.html">Volver al inicio</a></footer>
+<script src="js/tema.js"></script>
+</body>
+</html>

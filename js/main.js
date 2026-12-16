@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Armazón
+/* SenIA · Armazón
  * Pestañas, pantalla de pitch y la demo guiada para el jurado.
  * Los tres canales viven en nodos únicos que se mueven entre vistas, así nunca
  * se pierde el estado del chat ni el scroll al cambiar de pestaña.
@@ -30,11 +30,12 @@ window.MV = window.MV || {};
     return `<div class="pitch">
       <section class="heroe">
         <div>
-          <span class="rotulo">Demo funcional · ManosVivas</span>
+          <span class="rotulo">Demo funcional · SenIA</span>
           <h1>Tres canales, <span>un solo sistema.</span></h1>
           <p class="heroe__lema">Recorre la demo guiada o explora cada canal por tu cuenta. Todo lo que pasa en WhatsApp aparece al instante en la app y en el Mercado.</p>
           <div class="heroe__acciones">
             <button class="boton" id="btn-demo">Iniciar demo guiada</button>
+            <a class="boton boton--plano" href="crear.html" style="text-decoration:none;text-align:center">Crear un QR</a>
             <a class="boton boton--plano" href="index.html" style="text-decoration:none;text-align:center">Volver a la landing</a>
           </div>
         </div>
@@ -81,7 +82,7 @@ window.MV = window.MV || {};
     },
     {
       v: 'mercado', t: 'La pieza ya está en el Mercado',
-      d: 'Ábrela: historia de la artesana, trazabilidad del material y cómo se compone el precio.',
+      d: 'Ábrela y escanea su QR con tu teléfono: se abre la historia de quien la hizo.',
     },
     {
       v: 'mercado', t: 'Un comprador hace su pedido',
@@ -149,11 +150,11 @@ window.MV = window.MV || {};
           <div class="marca">
             <img class="marca__hoja" src="img/Logo_vector.svg" alt="" width="34" height="34">
             <div>
-              <div class="marca__nombre">Manos<span>Vivas</span></div>
+              <div class="marca__nombre">Sen<span>IA</span></div>
               <div class="marca__sub">Condorcanqui · Amazonas</div>
             </div>
           </div>
-          <nav class="pestanas" role="tablist" aria-label="Canales de ManosVivas" id="nav"></nav>
+          <nav class="pestanas" role="tablist" aria-label="Canales de SenIA" id="nav"></nav>
           <div class="acciones-barra" id="acciones-barra">
             <button class="boton-icono" id="btn-guion" title="Cargar una conversación de ejemplo">Conversación de ejemplo</button>
             <button class="boton-icono" id="btn-reiniciar" title="Volver a los datos iniciales">↻ Reiniciar</button>
@@ -277,16 +278,19 @@ window.MV = window.MV || {};
     const m = (min, de, tipo, extra) => Object.assign(
       { id: A().nuevoId('g'), ts: new Date(ahora - (9 - min) * 60000).toISOString(), de, tipo }, extra);
 
+    // La conversación también queda en las cuentas: si no, el resumen saldría vacío.
+    S().movimientos.push(
+      { id: A().nuevoId('mov'), artesanaId: aid, ts: new Date().toISOString(), tipo: 'venta', monto: 80, cantidad: 2, productoId: 'p1', canal: 'whatsapp', detalle: '2 collares' },
+      { id: A().nuevoId('mov'), artesanaId: aid, ts: new Date().toISOString(), tipo: 'compra', monto: 60, canal: 'whatsapp', detalle: 'mostacilla' });
     const r = A().resumenDia(aid);
     chat.mensajes.push(
       m(0, 'yo', 'texto', { texto: 'Buenas tardes', estado: 'leido' }),
-      m(1, 'bot', 'texto', { texto: '¡Hola, Rosa! Soy ManosVivas.\n\n¿Qué quieres hacer hoy?' }),
+      m(1, 'bot', 'texto', { texto: '¡Hola, Rosa! Soy SenIA.\n\n¿Qué quieres hacer hoy?' }),
       m(2, 'yo', 'texto', { texto: 'vendí dos collares por 80 soles', estado: 'leido' }),
-      m(3, 'bot', 'venta', { titulo: '¡Registré tu venta!', producto: 'Collar de huayruro y achira', cantidad: 2, monto: 80, acumulado: { ventas: r.ventas + 80, piezas: r.piezas + 2 } }),
+      m(3, 'bot', 'venta', { titulo: '¡Registré tu venta!', producto: 'Collar de huayruro y achira', cantidad: 2, monto: 80, acumulado: { ventas: r.ventas, piezas: r.piezas } }),
       m(4, 'yo', 'texto', { texto: 'compré mostacilla por 60 soles', estado: 'leido' }),
-      m(5, 'bot', 'chips', {
+      m(5, 'bot', 'texto', {
         texto: 'Anotado: S/60 en *mostacilla*.\n\nUna cosa más, para no confundir tus cuentas: ¿ese material lo usaste en lo que vendiste hoy, o lo guardas para próximos trabajos?',
-        botones: [{ id: 'gasto-hoy', titulo: 'Lo usé en lo de hoy' }, { id: 'gasto-despues', titulo: 'Es para después' }],
       }),
       m(6, 'yo', 'texto', { texto: 'Es para después', estado: 'leido' }),
       m(7, 'bot', 'texto', { texto: 'Listo. Lo guardé como *compra de material para después*.\n\nSalió de tu caja hoy, pero no lo descuento de la ganancia de lo que vendiste hoy: ese material todavía no se ha convertido en una pieza vendida. Así tus cuentas no se mezclan. ' }),
@@ -296,6 +300,13 @@ window.MV = window.MV || {};
     A().notificar('guion');
     cambiar('whatsapp');
     U().avisar('whatsapp', 'Conversación de ejemplo cargada en el chat de Rosa');
+  }
+
+  /** demo.html#mercado abre el catálogo y demo.html#pieza=p1 una ficha. */
+  function abrirEnlace() {
+    const h = window.location.hash;
+    const pieza = (/^#pieza=([\w-]+)$/.exec(h) || [])[1];
+    if (pieza && A().producto(pieza)) { cambiar('mercado'); MV.mercado.abrirPieza(pieza); } else if (h === '#mercado') cambiar('mercado');
   }
 
   /* ===================== arranque ===================== */
@@ -323,6 +334,8 @@ window.MV = window.MV || {};
 
     // El estado inicial ya trae eventos; no los anunciamos.
     anterior = A().eventosRecientes(1)[0];
+    window.addEventListener('hashchange', abrirEnlace);
+    abrirEnlace();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);

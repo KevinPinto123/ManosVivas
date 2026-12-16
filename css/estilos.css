@@ -1,10 +1,10 @@
-﻿/* ManosVivas · Hoja de estilos
+/* SenIA · Hoja de estilos
  * Layout: barra superior con pestañas; cada canal vive en su propia vista.
  * En escritorio la vista "Sincronía" pone los tres canales en columnas.
  * Color: verde de río (acento), arcilla y oro apagado sobre un papel frío.
  */
 
-/* ManosVivas · Demo
+/* SenIA · Demo
  * Paleta de la marca: verde oscuro #123F1B, menta #BDD3A7, crema #E8EDD6, matcha #90AD2E.
  * Las series de gráficos conservan colores validados para daltonismo (ver dataviz).
  * Estados de WhatsApp conservan sus colores de marca.
@@ -260,7 +260,7 @@ body::before {
 .sincronia .telefono { height: min(700px, calc(100dvh - 210px)); box-shadow: var(--sombra); }
 
 /* ===================== WhatsApp =====================
- * Esta pantalla imita WhatsApp: usa SUS colores, no los de ManosVivas.
+ * Esta pantalla imita WhatsApp: usa SUS colores, no los de SenIA.
  * Es una simulación y el jurado debe reconocerla al instante.
  */
 .wa { display: flex; flex-direction: column; height: 100%; background: var(--wa-fondo); position: relative; }
@@ -551,7 +551,7 @@ body::before {
   color: var(--tinta-3); min-height: 56px; position: relative;
 }
 .app__tab[aria-selected="true"] { color: var(--rio); font-weight: 600; }
-.app__tab em { font-size: 19px; font-style: normal; }
+.app__tab em { font-style: normal; height: 21px; }
 .app__tab .globo {
   position: absolute; top: 5px; right: 50%; margin-right: -22px;
   background: var(--arcilla); color: #fff; border-radius: 9px; min-width: 17px; height: 17px;
@@ -668,6 +668,7 @@ body::before {
   transition: transform .18s, box-shadow .18s, border-color .18s;
 }
 .pieza:hover { transform: translateY(-3px); box-shadow: var(--sombra); border-color: var(--borde-fuerte); }
+.pieza__img, .ficha__img { object-fit: cover; }
 .pieza__img { aspect-ratio: 4/3; width: 100%; max-width: 100%; display: block; position: relative; }
 .pieza__cuerpo { padding: 12px 13px 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
 .pieza__nombre { font-family: var(--display); font-weight: 600; font-size: 15px; line-height: 1.25; }
@@ -694,8 +695,21 @@ body::before {
 .traza__ic { width: 22px; height: 22px; display: grid; place-items: center; font-size: 14px; }
 .traza__et { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-3); font-weight: 600; }
 .traza__v { font-size: 13.5px; }
-.qr { display: flex; align-items: center; gap: 14px; background: var(--superficie-2); border-radius: var(--r-m); padding: 14px; }
-.qr__codigo { font-family: var(--mono); font-size: 12px; color: var(--tinta-2); }
+/* QR real: fondo blanco siempre, también en tema oscuro, o no se escanea */
+.qr-real { display: block; width: 100%; height: auto; border-radius: 4px; }
+.qr-pieza { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.qr-pieza__codigo { flex: 0 0 148px; background: #fff; border-radius: 10px; padding: 4px; }
+.qr-pieza__acc { flex: 1 1 140px; display: flex; flex-direction: column; gap: 7px; }
+.qr-pieza__b {
+  display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--rio); background: transparent; color: var(--rio); font-size: 13.5px; font-weight: 600;
+  text-decoration: none; text-align: center; cursor: pointer;
+}
+.qr-pieza__b:hover { background: var(--rio-claro); }
+.qr-pieza__b:disabled { opacity: .55; cursor: progress; }
+.burbuja--qr .qr-pieza { flex-direction: column; align-items: stretch; margin-top: 10px; }
+.burbuja--qr .qr-pieza__codigo { flex: none; width: 210px; max-width: 100%; align-self: center; }
+.burbuja--qr .qr-pieza__acc { flex: none; }
 
 .precio-desglose { display: flex; flex-direction: column; gap: 10px; }
 .barra-apilada { display: flex; height: 30px; border-radius: 6px; overflow: hidden; background: var(--superficie-2); }
@@ -832,3 +846,7 @@ table.datos td.n { font-family: var(--mono); font-variant-numeric: tabular-nums;
   .guia { flex-direction: column; align-items: stretch; }
   .guia__btns { justify-content: flex-end; }
 }
+
+/* En pantallas de 320 px el nombre largo de un comprador empujaba la página. */
+select { max-width: 100%; min-width: 0; }
+label:has(> select) { min-width: 0; max-width: 100%; }

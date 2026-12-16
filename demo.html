@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta charset="utf-8">
-<title>ManosVivas · Demo</title>
+<title>SenIA · Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Prototipo navegable de ManosVivas: Agente Negocio, Agente Marca y Mercado, sincronizados en vivo.">
+<meta name="description" content="Prototipo navegable de SenIA: Agente Negocio, Agente Marca y Mercado, sincronizados en vivo.">
 <link rel="icon" type="image/svg+xml" href="img/Logo_vector.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <script>
 // Antes de pintar, para que no parpadee al recargar con tema fijado.
 try {
-  var t = localStorage.getItem('manosvivas.tema');
+  var t = localStorage.getItem('senia.tema');
   if (t === 'claro') document.documentElement.setAttribute('data-theme', 'light');
   else if (t === 'oscuro') document.documentElement.setAttribute('data-theme', 'dark');
 } catch (e) {}
@@ -26,13 +26,15 @@ try {
 
 <noscript>
   <div style="padding:32px;font-family:system-ui">
-    <h1>ManosVivas</h1>
+    <h1>SenIA</h1>
     <p>Este prototipo necesita JavaScript para funcionar. Actívalo y recarga la página.</p>
   </div>
 </noscript>
 
 <script src="js/tema.js"></script>
 <script src="js/semilla.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/historia.js"></script>
 <script src="js/almacen.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/agente.js"></script>

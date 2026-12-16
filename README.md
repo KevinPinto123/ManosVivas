@@ -1,65 +1,110 @@
-# ManosVivas
+# SenIA
 
 Propuesta y prototipo para Impact Startup Competition 2027 · Amazonía Viva.
+Cada pieza hecha a mano lleva un QR, y el QR abre la historia de quien la hizo.
 
-- `index.html`: landing de presentación. Imágenes en `img/` (ver `IMAGENES.md`).
-- `demo.html`: demo funcional con los tres canales sincronizados (WhatsApp, app de la coordinadora, Mercado).
+En línea: https://manosvivas-liart.vercel.app
+
+El proyecto se llamaba ManosVivas. La marca ahora es SenIA; la dirección web y el repositorio
+conservan el nombre anterior, y «Manos Vivas» es solo la asociación ficticia de la demo.
+
+| Página | Para quién | Qué hace |
+|---|---|---|
+| `index.html` | Jurado y público | Presenta el proyecto |
+| `crear.html` | Artesana | Crea el QR de una pieza en cuatro pasos, sin registro |
+| `pieza.html` | Comprador | Lo que se abre al escanear: historia, autora y reparto del precio |
+| `mercado.html` | Comprador | Piezas reales publicadas por WhatsApp |
+| `demo.html` | Jurado | Recorrido simulado: WhatsApp, app de la coordinadora y Mercado |
+| WhatsApp de SenIA | Artesana | Anota cuentas, crea el QR con foto y recibe pedidos |
+
+El WhatsApp real está programado y probado contra un Meta simulado, pero todavía no tiene un número
+conectado. Para encenderlo, sigue [CONECTAR.md](CONECTAR.md). Mientras tanto, la web no muestra el
+botón de WhatsApp.
 
 ## Cómo abrirlo
 
 ```bash
-python -m http.server 8731
+node herramientas/local.mjs
 ```
 
-Luego abre http://127.0.0.1:8731 (landing) o http://127.0.0.1:8731/demo.html (demo).
-Antes de cada presentación, usa **Reiniciar** en la demo.
+Luego abre http://localhost:8731. Antes de cada presentación, usa **Reiniciar** en la demo.
+
+Los QR creados en local apuntan a la web publicada, porque un teléfono no puede abrir
+`localhost`. Si cambiaste `pieza.html` o `js/historia.js`, publica antes de probar con el teléfono.
+
+## Cómo funcionan los QR
+
+La historia viaja comprimida dentro del propio enlace, así que el QR abre aunque el servidor falle.
+
+- Piezas de ejemplo: `pieza.html?p=p1`
+- Piezas creadas en la web: `pieza.html#h=1.…`
+- Piezas creadas por WhatsApp: `pieza.html?w=CODIGO#h=1.…`. El código trae la foto y las correcciones.
+
+**No cambies la tabla `PESOS`, el orden de `TIPOS` ni la dirección de la web.** Las etiquetas ya
+impresas dependen de los tres. Para un formato nuevo, agrega una versión `2.` y deja la `1.` como
+está. Si cambias de dominio, mantén el anterior redirigiendo y actualiza `PRODUCCION` en
+`js/historia.js`.
+
+Límites:
+
+- La foto no cabe en un QR. En las piezas creadas en la web sale solo en la etiqueta impresa; quien
+  escanea ve una imagen de referencia. En las creadas por WhatsApp sí se ve al escanear.
+- Una historia creada en la web no se puede corregir después de imprimir. Por WhatsApp, sí.
+- Cualquiera puede crear una historia. El QR cuenta lo que escribió su autora, no certifica el origen.
+
+## Pruebas
+
+```bash
+node --test "tests/*.test.mjs"
+```
+
+Necesita Node 22 y nada más. Cubre el formato del QR, los enlaces dañados, la demo y el WhatsApp
+real: firma de Meta, mensajes repetidos, cuentas, piezas, pedidos, privacidad y fallas de conexión.
 
 ## Desplegar en Vercel
 
-Es un sitio estático: no hay build ni dependencias. `vercel.json` ya deja esto configurado.
-
-1. En Vercel: **Add New → Project → Import** `KevinPinto123/ManosVivas`.
-2. **Project Name**: debe ir en minúsculas, por ejemplo `manosvivas-2026`. Vercel rechaza mayúsculas.
-3. **Framework Preset**: `Other`. **Root Directory**: `./`. No toques Build and Output Settings.
-4. **Deploy**.
-
-La landing queda en `/` y la demo en `/demo.html`.
-
-Para publicar cambios después, basta con `git push`: Vercel redespliega solo.
+La web es estática y `api/` son funciones de Vercel. No hay build ni dependencias.
+Basta con `git push` a `main`: Vercel publica solo.
 
 ## Estructura
 
 ```
-index.html          landing
-demo.html           demo funcional
-css/landing.css     estilos y animaciones de la landing
-js/landing.js       teléfono animado, revelado al hacer scroll, progreso
-css/estilos.css     estilos de la demo
-img/                logo de la marca e imágenes de la landing
-IMAGENES.md         prompts para generar cada imagen
+index.html, crear.html, pieza.html, mercado.html, demo.html, privacidad.html
+api/                direcciones del servidor: whatsapp, pieza, piezas, estado
+servidor/senia.mjs  el bot real: qué responde a cada mensaje
+servidor/webhook.mjs recibe de Meta, guarda y responde
+servidor/meta.mjs   envío y lectura con la API de WhatsApp
+servidor/datos.mjs  guardado en Redis, o en un archivo si es local
+herramientas/       conectar.mjs (claves de Meta) y local.mjs (abrir en tu computadora)
+css/base.css        colores, botones y encabezado compartidos
+css/landing.css     landing
+css/historia.css    crear y pieza
+css/estilos.css     demo
+js/historia.js      formato del enlace, QR, etiqueta, descarga e impresión
+js/crear.js         creador de QR en cuatro pasos
+js/pieza.js         página que se abre al escanear
+js/mercado.js       piezas publicadas por WhatsApp
+js/conexion.js      muestra el botón de WhatsApp si está conectado
+js/landing.js       animaciones de la landing
 js/semilla.js       datos de demostración (ficticios)
 js/almacen.js       estado único + API simulada
-js/agente.js        bot de WhatsApp: Agente Negocio y Agente Marca
-js/ui.js            piezas compartidas de interfaz
+js/agente.js        bot de la demo; el real usa su lectura de montos
+js/ui.js            piezas compartidas de interfaz de la demo
 js/canal-*.js       WhatsApp, app de la coordinadora, Mercado
 js/main.js          pestañas, inicio y demo guiada
-js/tema.js          botón de tema claro y oscuro, compartido por las dos páginas
-vercel.json         sitio estático, sin build
+js/tema.js          tema claro y oscuro
+js/vendor/qrcode.js qrcode-generator 1.4.4 (licencia MIT)
+img/                logo e imágenes originales
+img/web/            versiones ligeras y recortes que usan las páginas
+tests/              pruebas
 ```
-
-## Responsive
-
-Probado de 320 a 1920 px en la landing y en la demo: sin desbordes ni scroll horizontal,
-y con contraste suficiente en tema claro y oscuro. En el teléfono las pestañas de la demo
-quedan en una sola fila que se desliza.
 
 ## Honestidad
 
-Todo el backend es simulado y corre en el navegador. Asociación, artesanas, compradores y pedidos
-son ficticios. Las comunidades y distritos son reales y se usan solo como contexto geográfico;
+Lo que funciona de verdad: crear, descargar, imprimir y abrir los QR.
+
+Lo que está listo pero sin encender: el WhatsApp real, los pedidos y el Mercado.
+
+Todo lo que pasa dentro de la demo es simulado. SenIA no cobra ni hace envíos. Asociación, artesanas, compradores y pedidos son ficticios, y las imágenes son
+referenciales. Las comunidades y distritos son reales y se usan solo como contexto geográfico;
 ninguna ha sido consultada. No hay convenios ni pilotos firmados.
-
-## Pruebas
-
-La lógica del núcleo (análisis de texto, aritmética del resumen, Agente Marca, audios, pedidos y
-acceso por código) se verifica fuera del navegador con 48 comprobaciones.

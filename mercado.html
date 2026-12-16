@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercado · SenIA</title>
+<meta name="description" content="Piezas hechas a mano, con la historia de quien las hizo.">
+<meta property="og:title" content="Mercado SenIA">
+<meta property="og:description" content="Piezas hechas a mano, con la historia de quien las hizo.">
+<meta property="og:image" content="https://manosvivas-liart.vercel.app/img/portada.jpg">
+<meta name="theme-color" content="#123F1B">
+<link rel="icon" type="image/svg+xml" href="img/Logo_vector.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/historia.css">
+<script>
+try {
+  var t = localStorage.getItem('senia.tema');
+  if (t === 'claro') document.documentElement.setAttribute('data-theme', 'light');
+  else if (t === 'oscuro') document.documentElement.setAttribute('data-theme', 'dark');
+} catch (e) {}
+</script>
+</head>
+<body class="p-mercado">
+
+<header class="cabecera">
+  <div class="cabecera__in">
+    <a class="marca" href="index.html"><img src="img/Logo_vector.svg" alt="" width="34" height="36">SenIA</a>
+    <nav class="menu" aria-label="Páginas"><a href="index.html#piezas">Piezas de ejemplo</a><a href="demo.html">Demo</a><span id="menu-tema"></span><a class="btn btn--selva" href="crear.html">Crear un QR</a></nav>
+  </div>
+</header>
+
+<main class="feria">
+  <h1>Hecho a mano, con nombre.</h1>
+  <p class="feria__estado" id="estado" role="status">Cargando las piezas…</p>
+  <ul class="feria__lista" id="lista"></ul>
+  <section class="feria__vacia" id="vacia" hidden>
+    <img src="img/web/manos.webp" alt="Manos tejiendo fibra en un telar">
+    <div>
+      <h2 id="vacia-t">La primera pieza puede ser tuya.</h2>
+      <div class="acciones">
+        <a class="btn btn--matcha" data-wsp="Hola, quiero publicar una pieza" hidden>Publicar por WhatsApp</a>
+        <a class="btn btn--claro" href="index.html#piezas">Ver piezas de ejemplo</a>
+      </div>
+    </div>
+  </section>
+</main>
+<noscript><p style="padding:32px">El Mercado necesita JavaScript.</p></noscript>
+
+<footer class="pie"><span>Cada historia la cuenta su autora. SenIA no cobra ni hace envíos.</span><a href="privacidad.html">Privacidad</a></footer>
+
+<script src="js/tema.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/historia.js"></script>
+<script src="js/conexion.js"></script>
+<script src="js/mercado.js"></script>
+</body>
+</html>

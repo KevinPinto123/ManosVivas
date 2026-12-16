@@ -1,11 +1,21 @@
-# Imágenes de la landing
+# Imágenes de SenIA
 
-La landing (`index.html`) busca seis imágenes en la carpeta `img/`. Si falta alguna, se muestra un
-recuadro rayado con el nombre del archivo esperado, así que la página nunca se ve rota.
+Todas las páginas salen de seis imágenes originales en `img/`. De ellas se hicieron los recortes y
+las versiones ligeras (`.webp`) de `img/web/`, que son las que se muestran. Las terminadas en
+`-800` miden 800 px de ancho como máximo.
 
-Pega cada prompt en ChatGPT (o en otro generador). Guarda el resultado con el **nombre exacto** y
-en la **proporción** indicada. Después copia el archivo a `img/`.
+Para cambiar una imagen, genera o toma la nueva, guárdala en `img/` con el **nombre exacto** y la
+**proporción** indicada, y vuelve a exportar los `.webp` que salen de ella con el mismo nombre y
+tamaño. Cambiar solo el `.jpg` no cambia lo que se ve en la página.
 
+| Original | Versiones en `img/web/` |
+|---|---|
+| `portada.jpg` | `portada`, `portada-m`, `manos`, `manos-2`, `telar`, `telar-v` |
+| `pilar-negocio.jpg` | Ninguna por ahora |
+| `pilar-marca.jpg` | `collar`, `collar-800`, `collar-detalle`, `semillas` |
+| `pilar-mercado.jpg` | `bolso`, `canasta`, `cantaro`, `cesta`, `cuenco` |
+| `rosa-dia.jpg` | `rosa-800`, `rio-tarde`, `semillas-cuencos` |
+| `pieza-trazabilidad.jpg` | `tejido`, `tejido-hebra` |
 ## Reglas antes de generar
 
 - **No generes rostros de mujeres indígenas.** Un retrato inventado de una persona real de la
@@ -22,7 +32,6 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 ## 1. `img/portada.jpg` — portada a pantalla completa
 
 - **Proporción:** 16:9 (mínimo 2400 px de ancho)
-- **Uso:** fondo de la portada, con texto blanco encima. Debe quedar oscuro abajo.
 
 **Prompt:**
 
@@ -36,7 +45,6 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 ## 2. `img/pilar-negocio.jpg` — Agente Negocio
 
 - **Proporción:** 4:5 (vertical, 1600 × 2000 px)
-- **Uso:** tarjeta del primer pilar.
 
 **Prompt:**
 
@@ -50,7 +58,6 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 ## 3. `img/pilar-marca.jpg` — Agente Marca
 
 - **Proporción:** 4:5 (vertical, 1600 × 2000 px)
-- **Uso:** tarjeta del segundo pilar.
 
 **Prompt:**
 
@@ -61,10 +68,9 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 
 ---
 
-## 4. `img/pilar-mercado.jpg` — Mercado ManosVivas
+## 4. `img/pilar-mercado.jpg` — Mercado SenIA
 
 - **Proporción:** 4:5 (vertical, 1600 × 2000 px)
-- **Uso:** tarjeta del tercer pilar.
 
 **Prompt:**
 
@@ -78,8 +84,6 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 ## 5. `img/rosa-dia.jpg` — ilustración de "Un día" (referencial)
 
 - **Proporción:** 3:4 (vertical, 1500 × 2000 px)
-- **Uso:** columna izquierda de la sección "Así se ve un día".
-- **Pie:** la landing ya dice que es referencial.
 
 **Prompt:**
 
@@ -93,7 +97,6 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 ## 6. `img/pieza-trazabilidad.jpg` — detalle de pieza
 
 - **Proporción:** 5:4 (horizontal, 2000 × 1600 px)
-- **Uso:** imagen de la sección "Trazabilidad".
 
 **Prompt:**
 
@@ -106,6 +109,5 @@ en la **proporción** indicada. Después copia el archivo a `img/`.
 
 ## Cómo revisar
 
-1. Guarda los seis archivos en `img/`.
-2. Abre `index.html` (o `python -m http.server 8731`) y recarga.
-3. Si una imagen no aparece, revisa que el nombre sea exacto, en minúsculas y con extensión `.jpg`.
+1. Abre la web con `node herramientas/local.mjs` y recarga.
+2. Si una imagen no aparece, revisa que el nombre sea exacto, en minúsculas y con extensión `.webp`.

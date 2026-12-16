@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Canal 1 — el chat de WhatsApp
+/* SenIA · Canal 1 — el chat de WhatsApp
  * Es el canal principal: lo que la artesana escribe aquí mueve todo el sistema.
  * La interfaz imita WhatsApp a propósito: el jurado tiene que reconocerla de
  * inmediato. Los colores de esta pantalla son los de WhatsApp, no los de la marca.
@@ -56,7 +56,7 @@ window.MV = window.MV || {};
           <button type="button" class="wa__icono wa__volver" aria-label="Volver">${ico('volver')}</button>
           <div class="wa__avatar" aria-hidden="true"><img src="img/Logo_vector.svg" alt=""></div>
           <div class="wa__quien">
-            <div class="wa__nombre">ManosVivas</div>
+            <div class="wa__nombre">SenIA</div>
             <div class="wa__estado" id="wa-estado">en línea</div>
           </div>
           <button type="button" class="wa__icono" aria-label="Videollamada">${ico('video')}</button>
@@ -70,7 +70,7 @@ window.MV = window.MV || {};
           <span id="wa-comunidad"></span>
         </div>
 
-        <div class="wa__hilo" id="wa-hilo" role="log" aria-live="polite" aria-label="Conversación con ManosVivas"></div>
+        <div class="wa__hilo" id="wa-hilo" role="log" aria-live="polite" aria-label="Conversación con SenIA"></div>
 
         <div class="wa__bandeja" id="wa-bandeja" hidden>
           <div class="wa__bandeja-rejilla">
@@ -187,46 +187,45 @@ window.MV = window.MV || {};
       A().notificar('mensaje');
       return;
     }
-    if (archivo.size > 6 * 1024 * 1024) {
-      A().agregarMensaje(aid(), { de: 'bot', tipo: 'texto', texto: 'Esa foto pesa más de 6 MB y no la puedo abrir en la demo. Prueba con una más liviana.' });
+    if (archivo.size > 25 * 1024 * 1024) {
+      A().agregarMensaje(aid(), { de: 'bot', tipo: 'texto', texto: 'Esa foto pesa más de 25 MB y no la puedo abrir en la demo. Prueba con una más liviana.' });
       A().notificar('mensaje');
       return;
     }
-    const lector = new FileReader();
-    lector.onload = () => {
-      A().agregarMensaje(aid(), { de: 'yo', tipo: 'imagen', url: lector.result, estado: 'leido' });
+    // Reducida: una foto de varios MB llena el almacenamiento y se perdería todo al recargar.
+    MV.historia.reducirFoto(archivo, 900).then((url) => {
+      A().agregarMensaje(aid(), { de: 'yo', tipo: 'imagen', url, estado: 'leido' });
       A().notificar('mensaje');
-      despachar({ tipo: 'imagen-propia', url: lector.result }, null);
-    };
-    lector.onerror = () => {
-      A().agregarMensaje(aid(), { de: 'bot', tipo: 'texto', texto: 'No pude abrir esa foto. Intenta con otra.' });
+      return despachar({ tipo: 'imagen-propia', url }, null);
+    }, () => {
+      A().agregarMensaje(aid(), { de: 'bot', tipo: 'texto', texto: 'No pude abrir esa foto. Intenta con otra en JPG o PNG.' });
       A().notificar('mensaje');
-    };
-    lector.readAsDataURL(archivo);
+    });
   }
 
   /** Manda la entrada al agente y va soltando sus respuestas con ritmo humano. */
   async function despachar(entrada, textoVisible) {
     if (ocupado) return;
     ocupado = true;
+    const quien = aid(); // si cambian de persona a mitad, la respuesta va al chat correcto
     try {
       if (textoVisible) {
-        const m = A().agregarMensaje(aid(), { de: 'yo', tipo: 'texto', texto: textoVisible, estado: 'enviando' });
+        const m = A().agregarMensaje(quien, { de: 'yo', tipo: 'texto', texto: textoVisible.trim(), estado: 'enviando' });
         A().notificar('mensaje');
         setTimeout(() => { m.estado = 'leido'; A().notificar('acuse'); }, 700);
       }
-      const respuestas = await MV.agente.responder(aid(), entrada);
+      const respuestas = await MV.agente.responder(quien, entrada);
       for (const r of respuestas) {
-        mostrarEscribiendo(true);
+        mostrarEscribiendo(aid() === quien);
         await new Promise((res) => setTimeout(res, 550 + Math.random() * 450));
         mostrarEscribiendo(false);
-        A().agregarMensaje(aid(), r);
+        A().agregarMensaje(quien, r);
         A().notificar('mensaje-bot');
       }
     } catch (e) {
-      console.error('[ManosVivas] el agente falló', e);
+      console.error('[SenIA] el agente falló', e);
       mostrarEscribiendo(false);
-      A().agregarMensaje(aid(), {
+      A().agregarMensaje(quien, {
         de: 'bot', tipo: 'chips',
         texto: 'Se me cruzaron los cables un momento. ¿Probamos de nuevo?',
         botones: [{ id: 'menu', titulo: 'Ver el menú' }],
@@ -329,8 +328,13 @@ window.MV = window.MV || {};
       b.classList.add('burbuja--media');
       const cuerpo = m.url
         ? `<img src="${m.url}" alt="Foto enviada desde el teléfono" class="pieza-foto">`
-        : U().ilustracion({ id: m.foto.ref, nombre: m.foto.etiqueta, motivo: m.foto.motivo, colores: m.foto.colores }, 'pieza-foto');
+        : U().ilustracion({ id: m.foto.ref, nombre: m.foto.etiqueta, img: m.foto.img, motivo: m.foto.motivo, colores: m.foto.colores }, 'pieza-foto');
       b.innerHTML = `<span class="media">${cuerpo}<span class="media__pie">${pie(m)}</span></span>`;
+    } else if (m.tipo === 'qr') {
+      const p = A().producto(m.productoId);
+      b.classList.add('burbuja--qr');
+      b.innerHTML = `<span class="burbuja__txt">${U().formatoWa(m.texto)}</span>${p ? U().bloqueQr(p) : ''}${pie(m)}`;
+      U().cablearQr(b);
     } else if (m.tipo === 'codigo') {
       b.innerHTML = `<span class="burbuja__txt">${U().formatoWa(m.texto)}</span>
         <span class="otp" aria-label="Código ${m.codigo.split('').join(' ')}">${m.codigo.split('').map((d) => `<span>${d}</span>`).join('')}</span>
@@ -448,7 +452,7 @@ window.MV = window.MV || {};
     const foto = MV.agente.FOTOS.find((x) => x.ref === f.fotoRef) || { motivo: f.motivo, colores: f.colores };
     const imagen = f.url
       ? `<img src="${f.url}" alt="Foto de la pieza" class="pieza-foto">`
-      : U().ilustracion({ id: f.id, nombre: f.nombre, motivo: foto.motivo, colores: foto.colores }, 'pieza-foto');
+      : U().ilustracion({ id: f.id, nombre: f.nombre, img: f.img, motivo: foto.motivo, colores: foto.colores }, 'pieza-foto');
     return envoltura('ficha', 'Ficha lista para revisar',
       `${imagen}
       <div class="ficha-wa">

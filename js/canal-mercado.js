@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Canal 3 — el Mercado
+/* SenIA · Canal 3 — el Mercado
  * Lo que ve un comprador: catálogo colectivo, la historia detrás de cada pieza
  * y el estado real del pedido que hizo.
  */
@@ -15,6 +15,7 @@ window.MV = window.MV || {};
   let filtro = 'Todos';
   let abierta = null; // id de producto en ficha
   let compradorActivo = 'c1';
+  let pintada = null;
 
   function montar(contenedor) { raiz = contenedor; pintar(); }
 
@@ -30,7 +31,7 @@ window.MV = window.MV || {};
     return `<div class="mercado">
       <header class="mercado__cabecera">
         <div style="flex:1;min-width:260px">
-          <span class="rotulo">Mercado ManosVivas</span>
+          <span class="rotulo">Mercado SenIA</span>
           <h2>Creaciones con identidad amazónica</h2>
           <p>Piezas hechas a mano por mujeres de la ${U().escapar(S().asociacion.nombre)},
              en ${U().escapar(S().asociacion.provincia)}, ${U().escapar(S().asociacion.region)}.
@@ -89,23 +90,16 @@ window.MV = window.MV || {};
     if (!p) { abierta = null; return vistaCatalogo(); }
     const a = A().artesana(p.artesanaId);
     const t = S().tecnicas[a.tecnica];
-    const codigo = 'MV-' + S().asociacion.region.slice(0, 2).toUpperCase() + '-' + p.id.toUpperCase() + '-' + a.id.toUpperCase();
 
     return `<div class="mercado">
       <button class="boton-icono" id="mk-volver" style="align-self:flex-start">‹ Volver al catálogo</button>
       <div class="ficha">
         <div class="ficha__media">
           ${U().ilustracion(p, 'ficha__img')}
-          <p style="font-size:11.5px;color:var(--tinta-3)">Ilustración de referencia generada para la demo. En producción iría la foto que la artesana mandó por WhatsApp.</p>
-          <div class="qr">
-            <svg width="76" height="76" viewBox="0 0 29 29" role="img" aria-label="Código de trazabilidad ${codigo}" style="flex:none;background:#fff;border-radius:6px;padding:3px">
-              ${qrFalso(codigo)}
-            </svg>
-            <div>
-              <div class="rotulo">Código de trazabilidad</div>
-              <div class="qr__codigo">${codigo}</div>
-              <p style="font-size:11.5px;color:var(--tinta-3);margin-top:5px">Simulado. En producción llevaría a esta misma ficha pública.</p>
-            </div>
+          ${p.url ? '' : '<p style="font-size:11.5px;color:var(--tinta-3)">Imagen referencial generada con IA. En producción iría la foto que la artesana mandó por WhatsApp.</p>'}
+          <div class="bloque bloque--plano">
+            <div class="bloque__cabeza"><h4>QR de esta pieza</h4></div>
+            ${U().bloqueQr(p)}
           </div>
         </div>
 
@@ -128,7 +122,7 @@ window.MV = window.MV || {};
               <div class="fila-persona__t">
                 <div class="fila-persona__n">${U().escapar(a.nombre)}</div>
                 <div class="fila-persona__s">${U().escapar(a.comunidad)}, distrito de ${U().escapar(S().comunidades[a.comunidad].distrito)}</div>
-                <div class="fila-persona__s">Pueblo ${U().escapar(a.pueblo)} · teje desde ${a.desde}</div>
+                <div class="fila-persona__s">Pueblo ${U().escapar(a.pueblo)} · artesana desde ${a.desde}</div>
               </div>
             </div>
             <p style="font-size:13.5px;color:var(--tinta-2)">${U().escapar(p.historia)}</p>
@@ -181,24 +175,6 @@ window.MV = window.MV || {};
     </div>`;
   }
 
-  /** Cuadrícula tipo QR, determinista a partir del código. No es un QR legible. */
-  function qrFalso(semillaTexto) {
-    let h = 0;
-    for (let i = 0; i < semillaTexto.length; i += 1) h = (h * 31 + semillaTexto.charCodeAt(i)) >>> 0;
-    const celdas = [];
-    const ocupada = (x, y) => (x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20);
-    for (let y = 0; y < 29; y += 1) {
-      for (let x = 0; x < 29; x += 1) {
-        if (ocupada(x, y)) continue;
-        h = (h * 1103515245 + 12345) >>> 0;
-        if ((h >>> 16) % 100 < 46) celdas.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
-      }
-    }
-    const ojo = (ox, oy) => `<rect x="${ox}" y="${oy}" width="7" height="7" fill="none" stroke="#111" stroke-width="1"/>
-      <rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" fill="#111"/>`;
-    return `<g fill="#111">${celdas.join('')}</g>${ojo(0, 0)}${ojo(22, 0)}${ojo(0, 22)}`;
-  }
-
   /* --- pedidos del comprador --------------------------------------------------- */
   function seccionPedidos() {
     const mios = S().pedidos.filter((p) => p.compradorId === compradorActivo);
@@ -231,7 +207,7 @@ window.MV = window.MV || {};
 
   function seccionEjes() {
     return `<div class="bloque">
-      <div class="bloque__cabeza"><h4>Cómo responde ManosVivas al reto Amazonía Viva</h4></div>
+      <div class="bloque__cabeza"><h4>Cómo responde SenIA al reto Amazonía Viva</h4></div>
       <div class="ejes">
         <div class="eje">
           <h4>Bioeconomía</h4>
@@ -253,12 +229,18 @@ window.MV = window.MV || {};
   function pintar() {
     if (!raiz) return;
     const scroll = raiz.scrollTop;
+    // Un redibujo no debe borrar lo que el comprador está llenando.
+    const misma = abierta && pintada === abierta;
+    const previo = misma && raiz.querySelector('#mk-cant') ? { c: raiz.querySelector('#mk-cant').value, q: raiz.querySelector('#mk-quien').value } : null;
     raiz.innerHTML = abierta ? vistaFicha() : vistaCatalogo();
     cablear();
-    raiz.scrollTop = abierta ? 0 : scroll;
+    if (previo && raiz.querySelector('#mk-cant')) { raiz.querySelector('#mk-cant').value = previo.c; raiz.querySelector('#mk-quien').value = previo.q; }
+    raiz.scrollTop = abierta && !misma ? 0 : scroll;
+    pintada = abierta;
   }
 
   function cablear() {
+    U().cablearQr(raiz);
     raiz.querySelectorAll('[data-filtro]').forEach((b) => {
       b.addEventListener('click', () => { filtro = b.dataset.filtro; pintar(); });
     });
@@ -274,7 +256,7 @@ window.MV = window.MV || {};
     const pedir = raiz.querySelector('#mk-pedir');
     if (pedir) {
       pedir.addEventListener('click', async () => {
-        const cant = Math.max(1, parseInt(raiz.querySelector('#mk-cant').value, 10) || 1);
+        const cant = Math.min(99, Math.max(1, parseInt(raiz.querySelector('#mk-cant').value, 10) || 1));
         const cid = raiz.querySelector('#mk-quien').value;
         compradorActivo = cid;
         pedir.disabled = true; pedir.textContent = 'Enviando el pedido…';

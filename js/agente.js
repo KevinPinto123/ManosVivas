@@ -1,4 +1,4 @@
-﻿/* ManosVivas · El agente de WhatsApp
+/* SenIA · El agente de WhatsApp
  * Dos asistentes sobre el mismo chat:
  * Agente Negocio → registra ventas, gastos y arma el resumen del día.
  * Agente Marca → convierte una foto en una ficha comercial para aprobar.
@@ -28,29 +28,35 @@ window.MV = window.MV || {};
       .replace(/\s+/g, ' ').trim();
   }
 
+  /** "1,200" y "1.200" son mil doscientos; "12,50" son doce con cincuenta. */
+  const aNumero = (t) => parseFloat(/^\d{1,3}[.,]\d{3}$/.test(t) ? t.replace(/[.,]/, '') : t.replace(',', '.'));
+
   function numeroDe(palabra) {
-    if (/^\d+([.,]\d+)?$/.test(palabra)) return parseFloat(palabra.replace(',', '.'));
+    if (/^\d+([.,]\d+)?$/.test(palabra)) return aNumero(palabra);
     return NUMEROS[palabra] != null ? NUMEROS[palabra] : null;
   }
 
   /** Busca un monto en soles: "por 80 soles", "S/80", "a 25". */
   function montoDe(texto) {
     const t = limpiar(texto);
-    let m = t.match(/(?:s\/\s*|soles?\s*)(\d+(?:[.,]\d+)?)/);
-    if (m) return parseFloat(m[1].replace(',', '.'));
-    m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:soles|sol\b|s\/)/);
-    if (m) return parseFloat(m[1].replace(',', '.'));
-    m = t.match(/(?:por|a|en|de)\s+((?:\d+(?:[.,]\d+)?)|[a-z]+)\s*(?:soles|sol\b)?/);
-    if (m) { const n = numeroDe(m[1]); if (n != null && n >= 5) return n; }
+    let m = t.match(/s\/\s*(\d+(?:[.,]\d+)?)/) || t.match(/(\d+(?:[.,]\d+)?)\s*(?:soles|sol\b|s\/)/);
+    if (m) return aNumero(m[1]);
+    m = t.match(/([a-z]+)\s+soles\b/);
+    if (m && numeroDe(m[1]) != null) return numeroDe(m[1]);
+    // Puede haber varias preposiciones: "un par de aretes por ochenta".
+    for (const x of t.matchAll(/\b(?:por|a|en|de)\s+(\d+(?:[.,]\d+)?|[a-z]+)/g)) {
+      const n = numeroDe(x[1]);
+      if (n != null && n >= 5) return n;
+    }
     return null;
   }
 
   /** Encuentra el producto nombrado y cuántos. */
-  function productoDe(texto) {
+  function productoDe(texto, lista) {
     const t = limpiar(texto);
     const palabras = t.split(' ');
     let mejor = null;
-    S().productos.forEach((p) => {
+    (lista || S().productos).forEach((p) => {
       (p.claves || []).forEach((c) => {
         const cc = limpiar(c);
         const i = palabras.indexOf(cc);
@@ -68,21 +74,26 @@ window.MV = window.MV || {};
 
   /* --- intención ---------------------------------------------------------- */
   const REGLAS = [
-    { id: 'menu', re: /\b(menu|menú|opciones|ayuda|que puedes hacer|comandos)\b/ },
-    { id: 'saludo', re: /\b(hola|buenas|buenos dias|buenas tardes|buenas noches|ola)\b/ },
-    { id: 'resumen', re: /\b(resumen|cuanto gane|cuanto gano|cuanto llevo|ganancia|ganancias|como voy|balance|cuentas|hoy)\b/ },
-    { id: 'venta', re: /\b(vendi|vendí|venta|vendimos|me compraron|se llevaron|salio|salió)\b/ },
-    { id: 'gasto', re: /\b(compre|compré|gaste|gasté|pague|pagué|gasto|costo|me costo|invert)\b/ },
+    // El texto llega sin tildes. Va primero lo que pide una acción: en
+    // "hola, hoy vendí dos collares" importa la venta, no el saludo ni el "hoy".
+    { id: 'menu', re: /\b(menu|opciones|ayuda|que puedes hacer|comandos)\b/ },
+    { id: 'resumen', re: /\b(resumen|cuanto gane|cuanto gano|cuanto llevo|ganancia|ganancias|como voy|balance)\b/ },
+    { id: 'qr', re: /\b(qr|etiqueta|etiquetas|codigo de mi|codigo de la)\b/ },
+    { id: 'avance', re: /\b(termine|terminamos|acabe|acabamos|ya hice|ya tengo listos?|ya tengo listas?)\b/ },
+    { id: 'venta', re: /\b(vendi|venta|vendimos|me compraron|se llevaron|salio)\b/ },
+    { id: 'gasto', re: /\b(compre|compramos|gaste|pague|gasto|costo|inverti)\b/ },
     { id: 'marca', re: /\b(foto|publicar|promocionar|promoción|promocion|marca|catalogo|catálogo|subir|anunciar)\b/ },
     { id: 'mercado', re: /\b(mercado|enlace|link|tienda|compradores|pagina|página)\b/ },
     { id: 'pedidos', re: /\b(pedido|pedidos|encargo|encargos)\b/ },
     { id: 'humano', re: /\b(humano|persona|coordinadora|yanua|no entiendo|hablar con alguien)\b/ },
+    { id: 'saludo', re: /\b(hola|buenas|buenos dias|ola)\b/ },
+    { id: 'resumen', re: /\b(hoy|cuentas)\b/ },
     { id: 'gracias', re: /\b(gracias|ya esta|listo|ok|bueno)\b/ },
   ];
 
   function intencion(texto) {
     const t = limpiar(texto);
-    if (/^\s*[1-5]\s*$/.test(t)) return { id: 'menu-numero', numero: parseInt(t, 10) };
+    if (/^\s*[1-6]\s*$/.test(t)) return { id: 'menu-numero', numero: parseInt(t, 10) };
     for (const r of REGLAS) if (r.re.test(t)) return { id: r.id };
     if (productoDe(t) && montoDe(t)) return { id: 'venta' };
     return { id: 'nada' };
@@ -91,7 +102,7 @@ window.MV = window.MV || {};
   /* --- fotos de ejemplo del Agente Marca ---------------------------------- */
   const FOTOS = [
     {
-      ref: 'foto-collar', etiqueta: 'Collar de semillas',
+      ref: 'foto-collar', etiqueta: 'Collar de semillas', img: 'collar', tipo: 'collar',
       motivo: 'rombos', colores: ['#90AD2E', '#123F1B'],
       categoria: 'Collares', singular: 'collar', plural: 'collares',
       claves: ['collar', 'collares'],
@@ -99,12 +110,12 @@ window.MV = window.MV || {};
       materiales: ['Semillas de huayruro', 'Mostacilla de vidrio', 'Hilo encerado'],
       nombre: 'Collar Nuwa de huayruro',
       descripcion: 'Collar tejido a mano con semillas de huayruro recogidas del suelo del bosque y mostacilla de vidrio. Cada pieza es única: el tamaño y el tono de la semilla los pone la naturaleza.',
-      post: ' Nuevo en el Mercado ManosVivas\nCollar de huayruro hecho a mano en Urakusa, Condorcanqui.\nSemillas recogidas del suelo, ensartadas una por una.\nS/{{precio}} · Pedidos por mensaje directo.\n#ArtesaníaAmazónica #HechoAMano #Condorcanqui',
+      post: ' Nuevo en el Mercado SenIA\nCollar de huayruro hecho a mano en Urakusa, Condorcanqui.\nSemillas recogidas del suelo, ensartadas una por una.\nS/{{precio}} · Pedidos por mensaje directo.\n#ArtesaníaAmazónica #HechoAMano #Condorcanqui',
       estadoWa: ' Collar de huayruro · S/{{precio}} · Hecho a mano en Urakusa. Escríbeme para separarlo.',
       costoMaterial: 14, costoEmpaque: 6, horas: 2, precioSugerido: 55,
     },
     {
-      ref: 'foto-canasta', etiqueta: 'Canasta tejida',
+      ref: 'foto-canasta', etiqueta: 'Canasta tejida', img: 'canasta', tipo: 'canasta',
       motivo: 'espiral', colores: ['#BDD3A7', '#2F4D35'],
       categoria: 'Cestería', singular: 'canasta', plural: 'canastas',
       claves: ['canasta', 'canastas', 'cesta'],
@@ -112,12 +123,12 @@ window.MV = window.MV || {};
       materiales: ['Tamshi', 'Bombonaje teñido con corteza'],
       nombre: 'Canasta Yaku de tamshi',
       descripcion: 'Canasta tejida en liana de tamshi, firme y liviana. Sirve para la mesa, para guardar o para llevar. Tejida en húmedo y secada a la sombra.',
-      post: ' Nuevo en el Mercado ManosVivas\nCanasta de tamshi tejida a mano en Puerto Galilea.\nLiana cortada en menguante, como enseña la abuela.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cestería #ArtesaníaAmazónica #Wampís',
+      post: ' Nuevo en el Mercado SenIA\nCanasta de tamshi tejida a mano en Puerto Galilea.\nLiana cortada en menguante, como enseña la abuela.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cestería #ArtesaníaAmazónica #Wampís',
       estadoWa: ' Canasta de tamshi · S/{{precio}} · Tejida a mano. Quedan pocas.',
       costoMaterial: 10, costoEmpaque: 10, horas: 7, precioSugerido: 115,
     },
     {
-      ref: 'foto-cuenco', etiqueta: 'Cuenco de barro',
+      ref: 'foto-cuenco', etiqueta: 'Cuenco de barro', img: 'cuenco', tipo: 'ceramica',
       motivo: 'ondas', colores: ['#2F4D35', '#E8EDD6'],
       categoria: 'Cerámica', singular: 'cuenco', plural: 'cuencos',
       claves: ['cuenco', 'cuencos', 'bowl'],
@@ -125,7 +136,7 @@ window.MV = window.MV || {};
       materiales: ['Arcilla de orilla', 'Tierras de color', 'Resina vegetal'],
       nombre: 'Cuenco Nunka de barro',
       descripcion: 'Cuenco modelado a mano por rollos, sin torno, pintado con tierras de color y sellado con resina vegetal. Cocido a leña.',
-      post: ' Nuevo en el Mercado ManosVivas\nCuenco de barro hecho a mano en Huampami, río Cenepa.\nArcilla de la orilla, cocido a leña.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cerámica #ArtesaníaAmazónica #Awajún',
+      post: ' Nuevo en el Mercado SenIA\nCuenco de barro hecho a mano en Huampami, río Cenepa.\nArcilla de la orilla, cocido a leña.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cerámica #ArtesaníaAmazónica #Awajún',
       estadoWa: ' Cuenco de barro · S/{{precio}} · Hecho a mano, pieza única.',
       costoMaterial: 9, costoEmpaque: 14, horas: 5, precioSugerido: 90,
     },
@@ -138,6 +149,7 @@ window.MV = window.MV || {};
     'Ver mi *resumen* del día',
     'Publicar una pieza: mándame una *foto*',
     'Hablar con la *coordinadora*',
+    'Pedir el *QR* de una pieza',
   ];
 
   function textoMenu() {
@@ -192,14 +204,14 @@ window.MV = window.MV || {};
           return [{ de: 'bot', tipo: 'chips', texto: textoMenu(), botones: CHIPS_BASE }];
 
         case 'menu-numero': {
-          const mapa = { 1: 'ejemplo-venta', 2: 'ejemplo-gasto', 3: 'resumen', 4: 'foto', 5: 'humano' };
+          const mapa = { 1: 'ejemplo-venta', 2: 'ejemplo-gasto', 3: 'resumen', 4: 'foto', 5: 'humano', 6: 'qr' };
           return agente.porBoton(aid, chat, { tipo: 'boton', idBoton: mapa[intento.numero] });
         }
 
         case 'saludo':
           return [{
             de: 'bot', tipo: 'chips',
-            texto: `¡Hola, ${persona.corto}! Soy ManosVivas.\n\n¿Qué quieres hacer hoy?`,
+            texto: `¡Hola, ${persona.corto}! Soy SenIA.\n\n¿Qué quieres hacer hoy?`,
             botones: [
               { id: 'ejemplo-venta', titulo: ' Anotar una venta' },
               { id: 'resumen', titulo: ' Mi resumen' },
@@ -209,6 +221,8 @@ window.MV = window.MV || {};
 
         case 'venta': return agente.registrarVenta(aid, chat, texto);
         case 'gasto': return agente.registrarGasto(aid, chat, texto);
+        case 'avance': return agente.registrarAvance(aid, texto);
+        case 'qr': return agente.elegirQr(aid, texto);
 
         case 'resumen':
           return [tarjetaResumen(aid), {
@@ -269,10 +283,48 @@ window.MV = window.MV || {};
       })[e] || e;
     },
 
+    /* --- QR de la pieza ----------------------------------------------------- */
+    elegirQr(aid, texto) {
+      const propias = S().productos.filter((p) => p.artesanaId === aid && p.estado === 'publicado');
+      if (!propias.length) {
+        return [{ de: 'bot', tipo: 'chips', texto: 'Todavía no tienes piezas publicadas. Mándame una foto y la primera sale con su QR.', botones: [{ id: 'foto', titulo: 'Enviar una foto' }] }];
+      }
+      const nombrada = texto ? productoDe(texto, propias) : null;
+      if (nombrada || propias.length === 1) return agente.enviarQr((nombrada ? nombrada.producto : propias[0]).id);
+      return [{ de: 'bot', tipo: 'chips', texto: '¿De qué pieza quieres el QR?', botones: propias.slice(0, 6).map((p) => ({ id: 'qr-' + p.id, titulo: p.nombre })) }];
+    },
+
+    enviarQr(pid) {
+      const p = A().producto(pid);
+      if (!p) return [{ de: 'bot', tipo: 'texto', texto: 'No encuentro esa pieza.' }];
+      return [{ de: 'bot', tipo: 'qr', productoId: pid, texto: `Este es el QR de *${p.nombre}*. Imprímelo y cuélgalo de la pieza: quien lo escanee conocerá tu historia.` }];
+    },
+
+    /* --- avance de un pedido ------------------------------------------------- */
+    async registrarAvance(aid, texto) {
+      const propias = S().productos.filter((p) => p.artesanaId === aid);
+      const hallazgo = productoDe(texto, propias);
+      const t = limpiar(texto);
+      const suelto = t.split(' ').map(numeroDe).find((n) => n != null && n > 0);
+      const todo = /\b(todo|todos|todas)\b/.test(t);
+      if (!hallazgo && suelto == null && !todo) {
+        return [{ de: 'bot', tipo: 'texto', texto: '¡Qué bien! ¿Cuántas terminaste? Escríbeme, por ejemplo, *terminé 2*.' }];
+      }
+      const r = await A().api.registrarAvance(aid, hallazgo && hallazgo.producto.id, todo ? null : Math.round(suelto != null ? suelto : hallazgo.cantidad));
+      if (!r) return [{ de: 'bot', tipo: 'texto', texto: 'No tienes un pedido en producción con esa pieza. Si fue una venta, cuéntame cuántas vendiste y por cuánto.' }];
+      return [{
+        de: 'bot', tipo: 'texto',
+        texto: `Anotado: llevas *${r.hechas} de ${r.total}* ${r.total === 1 ? r.producto.singular : r.producto.plural} del pedido ${r.pedido.id}.` +
+          (r.listo ? '\n\nEl pedido quedó *listo para enviar*. Ya le avisé a Yanua.' : ''),
+      }];
+    },
+
     /* --- ventas ----------------------------------------------------------- */
     async registrarVenta(aid, chat, texto) {
-      const hallazgo = productoDe(texto);
-      const monto = montoDe(texto);
+      // Primero sus propias piezas: si Rosa dice "collar", es el de Rosa.
+      const hallazgo = productoDe(texto, S().productos.filter((p) => p.artesanaId === aid)) || productoDe(texto);
+      let monto = montoDe(texto);
+      if (monto != null && hallazgo && /\b(cada un[oa]|c\/u|cada)\b/.test(limpiar(texto))) monto *= hallazgo.cantidad;
 
       if (!hallazgo) {
         chat.sesion = { paso: 'venta-producto', datos: { monto } };
@@ -377,7 +429,8 @@ window.MV = window.MV || {};
     },
 
     async armarFicha(aid, chat, precio) {
-      const foto = chat.sesion.datos.foto;
+      const foto = chat.sesion && chat.sesion.datos && chat.sesion.datos.foto;
+      if (!foto || !(precio > 0)) return agente.pedirFoto(aid, chat);
       chat.sesion = null;
       const ficha = await A().api.proponerFicha(aid, {
         nombre: foto.nombre,
@@ -388,7 +441,7 @@ window.MV = window.MV || {};
         costoMaterial: foto.costoMaterial, costoEmpaque: foto.costoEmpaque, horas: foto.horas,
         materiales: foto.materiales,
         claves: foto.claves,
-        motivo: foto.motivo, colores: foto.colores,
+        motivo: foto.motivo, colores: foto.colores, img: foto.img, tipo: foto.tipo,
         descripcion: foto.descripcion,
         historia: A().artesana(aid).historia,
         post: foto.post.replace(/\{\{precio\}\}/g, precio),
@@ -454,6 +507,8 @@ window.MV = window.MV || {};
         }];
       }
       if (b === 'foto') return agente.pedirFoto(aid, chat);
+      if (b === 'qr') return agente.elegirQr(aid);
+      if (b.startsWith('qr-')) return agente.enviarQr(b.slice(3));
       if (b === 'humano') return agente.responder(aid, { tipo: 'texto', texto: 'quiero hablar con la coordinadora' });
 
       if (b === 'ejemplo-venta') {
@@ -477,6 +532,7 @@ window.MV = window.MV || {};
       if (b === 'gasto-hoy' || b === 'gasto-despues') {
         const d = (chat.sesion && chat.sesion.datos) || {};
         chat.sesion = null;
+        if (!(d.monto > 0)) return [{ de: 'bot', tipo: 'texto', texto: 'Ese gasto ya quedó anotado. Si es otro, dime qué compraste y cuánto pagaste.' }];
         const paraHoy = b === 'gasto-hoy';
         await A().api.registrarGasto(aid, d.monto, d.detalle, paraHoy);
         return [{
@@ -505,6 +561,7 @@ window.MV = window.MV || {};
       if (b.startsWith('precio-')) {
         const resto = b.slice(7);
         if (resto === 'otro') {
+          if (!chat.sesion || !chat.sesion.datos.foto) return agente.pedirFoto(aid, chat);
           chat.sesion = { paso: 'marca-precio-libre', datos: chat.sesion.datos };
           return [{ de: 'bot', tipo: 'texto', texto: 'Dime el precio en soles. Solo el número, por ejemplo *70*.' }];
         }
@@ -516,8 +573,8 @@ window.MV = window.MV || {};
         if (!nuevo) return [{ de: 'bot', tipo: 'texto', texto: 'Esa pieza ya estaba publicada. ' }];
         return [{
           de: 'bot', tipo: 'texto',
-          texto: `¡Publicado! *${nuevo.nombre}* ya aparece en el Mercado ManosVivas.\n\n${S().config.enlaceMercado}\n\nTe aviso apenas alguien lo pida.`,
-        }];
+          texto: `¡Publicado! *${nuevo.nombre}* ya aparece en el Mercado SenIA.\n\nTe aviso apenas alguien lo pida.`,
+        }].concat(agente.enviarQr(nuevo.id));
       }
 
       if (b.startsWith('cambiar-')) {
@@ -539,8 +596,8 @@ window.MV = window.MV || {};
 
       if (b.startsWith('pedido-aceptar-')) {
         const pid = b.slice(15);
-        await A().api.cambiarEstadoPedido(pid, 'en produccion', 'whatsapp', 'Yanua confirmó el pedido desde WhatsApp');
-        return [{ de: 'bot', tipo: 'texto', texto: `Confirmado El pedido *${pid}* pasó a producción y el comprador ya lo ve en el Mercado.` }];
+        const ok = await A().api.confirmarPedido(pid, 'whatsapp');
+        return [{ de: 'bot', tipo: 'texto', texto: ok ? `Confirmado. El pedido *${pid}* pasó a producción y ya avisé a quien lo va a hacer.` : `El pedido *${pid}* ya estaba confirmado.` }];
       }
 
       return [{ de: 'bot', tipo: 'chips', texto: textoMenu(), botones: CHIPS_BASE }];
@@ -576,7 +633,7 @@ window.MV = window.MV || {};
 
       if (paso === 'marca-precio-libre') {
         const n = montoDe(texto) != null ? montoDe(texto) : numeroDe(limpiar(texto));
-        if (n == null) return [{ de: 'bot', tipo: 'texto', texto: 'No pude leer ese número. Escríbeme solo la cifra, por ejemplo *70*.' }];
+        if (!(n > 0)) return [{ de: 'bot', tipo: 'texto', texto: 'No pude leer ese número. Escríbeme solo la cifra, por ejemplo *70*.' }];
         chat.sesion = { paso: 'marca-precio', datos: chat.sesion.datos };
         return agente.armarFicha(aid, chat, n);
       }
@@ -585,8 +642,8 @@ window.MV = window.MV || {};
         const fid = chat.sesion.datos.fichaId;
         const f = S().fichas.find((x) => x.id === fid);
         chat.sesion = null;
-        if (!f) return null;
-        f.nombre = texto.trim();
+        if (!f || !texto.trim()) return null;
+        f.nombre = texto.trim().slice(0, 48);
         A().notificar('ficha-editada');
         return [{ de: 'bot', tipo: 'ficha', fichaId: fid }, {
           de: 'bot', tipo: 'chips',

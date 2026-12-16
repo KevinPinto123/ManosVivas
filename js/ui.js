@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Piezas de interfaz compartidas por los tres canales. */
+/* SenIA · Piezas de interfaz compartidas por los tres canales. */
 window.MV = window.MV || {};
 
 (function (MV) {
@@ -49,12 +49,16 @@ window.MV = window.MV || {};
     return `en ${dias} d`;
   }
 
-  /* --- ilustración generada de cada pieza ---------------------------------
-   * No hay fotos reales: se dibuja un motivo geométrico abstracto a partir del
-   * producto. Deliberadamente abstracto: no reproduce ni interpreta diseños
-   * de ningún pueblo.
+  /* --- imagen de cada pieza -------------------------------------------------
+   * Primero la foto de la artesana; si no hay, la imagen referencial; y si
+   * tampoco, un motivo geométrico abstracto que no reproduce diseños de ningún
+   * pueblo.
    */
   function ilustracion(p, clase) {
+    if (p.url || p.img) {
+      return `<img class="${clase || 'pieza__img'}" src="${escapar(p.url || MV.historia.ruta(p.img))}"
+        alt="${escapar((p.url ? 'Foto de ' : 'Imagen referencial de ') + p.nombre)}">`;
+    }
     const [c1, c2] = p.colores || ['#123F1B', '#E8EDD6'];
     const sem = (p.id || 'x').split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
     const id = 'mot' + sem + (p.motivo || 'x');
@@ -202,7 +206,45 @@ window.MV = window.MV || {};
     </div>`;
   }
 
+  /** QR de una pieza con sus acciones. Los botones se resuelven en cablearQr. */
+  function bloqueQr(p) {
+    const a = A().artesana(p.artesanaId);
+    const enlace = MV.historia.enlaceProducto(p, a);
+    return `<div class="qr-pieza" data-qr-pieza="${escapar(p.id)}">
+      <div class="qr-pieza__codigo">${MV.historia.qrSvg(enlace, 'Código QR con la historia de ' + p.nombre)}</div>
+      <div class="qr-pieza__acc">
+        <a class="qr-pieza__b" href="${escapar(local(enlace))}" target="_blank" rel="noopener">Ver la historia</a>
+        <button type="button" class="qr-pieza__b" data-qr-accion="descargar">Descargar etiqueta</button>
+        <button type="button" class="qr-pieza__b" data-qr-accion="imprimir">Imprimir</button>
+      </div></div>`;
+  }
+  // El QR lleva la dirección pública; el enlace en pantalla abre esta misma copia.
+  function local(enlace) { return enlace.slice(enlace.indexOf('pieza.html')); }
+
+  function cablearQr(raiz) {
+    raiz.querySelectorAll('[data-qr-accion]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const p = A().producto(b.closest('[data-qr-pieza]').dataset.qrPieza);
+        if (!p) return;
+        const a = A().artesana(p.artesanaId);
+        const h = MV.historia.normalizar(MV.historia.deProducto(p, a));
+        const enlace = MV.historia.enlaceProducto(p, a);
+        const foto = p.url || (p.img ? MV.historia.ruta(p.img) : null);
+        const antes = b.textContent;
+        b.disabled = true; b.textContent = 'Preparando…';
+        try {
+          if (b.dataset.qrAccion === 'imprimir') await MV.historia.imprimir([{ h, enlace, foto }]);
+          else await MV.historia.descargar(h, enlace, foto);
+        } catch (e) {
+          console.error('[SenIA] etiqueta', e);
+          avisar('mercado', 'No se pudo crear la etiqueta. Recarga la página e inténtalo otra vez.');
+        } finally { b.disabled = false; b.textContent = antes; }
+      });
+    });
+  }
+
   MV.ui = {
+    bloqueQr, cablearQr,
     escapar, formatoWa, moneda, horaDe, fechaCorta, diaRelativo, faltan,
     ilustracion, avatar, insignia, avisar, graficoIngresos, desglosePrecio,
     ETIQUETAS_ESTADO,

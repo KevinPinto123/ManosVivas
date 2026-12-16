@@ -1,23 +1,28 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es-PE">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
-<title>ManosVivas</title>
-<meta name="description" content="ManosVivas ayuda a las artesanas amazónicas a registrar sus ventas, promocionar sus piezas y llegar a más compradores, desde el WhatsApp que ya usan.">
-<meta property="og:title" content="ManosVivas">
-<meta property="og:description" content="La tecnología se adapta a ellas, no al revés.">
+<title>SenIA · La historia viaja con la pieza</title>
+<meta name="description" content="SenIA pone un QR en cada pieza artesanal amazónica para que quien la compra conozca a quien la hizo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SenIA · La historia viaja con la pieza">
+<meta property="og:description" content="Un QR en cada pieza. Al escanearlo, conoces a quien la hizo.">
+<meta property="og:image" content="https://manosvivas-liart.vercel.app/img/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#123F1B">
 <link rel="icon" type="image/svg+xml" href="img/Logo_vector.svg">
+<link rel="preload" as="image" href="img/web/portada.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="img/web/portada-m.webp" media="(max-width: 760px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/landing.css">
 <script>
-// Antes de pintar, para que no parpadee al recargar con tema fijado.
 document.documentElement.classList.add('js');
 try {
-  var t = localStorage.getItem('manosvivas.tema');
+  var t = localStorage.getItem('senia.tema');
   if (t === 'claro') document.documentElement.setAttribute('data-theme', 'light');
   else if (t === 'oscuro') document.documentElement.setAttribute('data-theme', 'dark');
 } catch (e) {}
@@ -25,381 +30,194 @@ try {
 </head>
 <body>
 
-<div class="progreso" aria-hidden="true"><i id="progreso"></i></div>
-
-<header class="cabecera" id="cabecera">
-  <div class="contenedor cabecera__in">
-    <a class="marca" href="#inicio" aria-label="ManosVivas, inicio">
-      <img class="marca__logo" src="img/Logo_vector.svg" alt="" width="36" height="36">
-      <span>Manos<span>Vivas</span></span>
-    </a>
+<header class="cabecera">
+  <div class="cabecera__in">
+    <a class="marca" href="#inicio"><img src="img/Logo_vector.svg" alt="" width="34" height="36">SenIA</a>
     <nav class="menu" aria-label="Secciones">
-      <a href="#problema">El problema</a>
-      <a href="#piezas">Tres piezas</a>
-      <a href="#en-vivo">En vivo</a>
-      <a href="#trazabilidad">Trazabilidad</a>
-      <a href="#honestidad">Qué es real</a>
-      <span class="menu__tema" id="menu-tema"></span>
-      <a class="btn btn--sel" href="demo.html">Abrir la demo</a>
+      <a href="#piezas">Piezas</a>
+      <a href="#pasos">Cómo se crea</a>
+      <a href="#real">Qué es real</a>
+      <a href="demo.html">Demo</a>
+      <span id="menu-tema"></span>
+      <a class="btn btn--selva" href="crear.html">Crear un QR</a>
     </nav>
   </div>
+  <!-- progreso de lectura: una semilla de huayruro corre por el hilo -->
+  <div class="hilo" aria-hidden="true"><i id="semilla"></i></div>
 </header>
 
 <main id="inicio">
 
-  <!-- PORTADA -->
   <section class="portada">
-    <div class="portada__fondo falta" data-falta="img/portada.jpg">
-      <img class="portada__img" src="img/portada.jpg" alt="Manos de una artesana tejiendo fibra natural en verde y crema frente al bosque" onerror="this.remove()">
-    </div>
+    <picture class="portada__fondo" data-par="0.18">
+      <source media="(max-width: 760px)" srcset="img/web/portada-m.webp">
+      <img src="img/web/portada.webp" alt="Manos de una artesana tejiendo fibra verde y crema en un telar, con el bosque detrás" fetchpriority="high">
+    </picture>
     <div class="portada__in">
-      <span class="rotulo entra" style="--d:100ms">Impact Startup Competition 2027 · Amazonía Viva</span>
-      <h1 class="titular" aria-label="La tecnología se adapta a ellas, no al revés.">
-        <span class="w" style="--i:0" aria-hidden="true">La</span>
-        <span class="w" style="--i:1" aria-hidden="true">tecnología</span>
-        <span class="w" style="--i:2" aria-hidden="true">se</span>
-        <span class="w" style="--i:3" aria-hidden="true">adapta</span>
-        <span class="w" style="--i:4" aria-hidden="true">a</span>
-        <span class="w w--acento" style="--i:5" aria-hidden="true">ellas,</span>
-        <span class="w" style="--i:6" aria-hidden="true">no</span>
-        <span class="w" style="--i:7" aria-hidden="true">al</span>
-        <span class="w" style="--i:8" aria-hidden="true">revés.</span>
+      <h1>
+        <span class="l"><span>La historia</span></span>
+        <span class="l"><span>viaja con</span></span>
+        <span class="l"><span>la pieza.</span></span>
       </h1>
-      <p class="portada__lead entra" style="--d:900ms">ManosVivas ayuda a las artesanas amazónicas a saber cuánto ganan, promocionar lo que crean y llegar a más compradores, desde el WhatsApp que ya usan.</p>
-      <div class="portada__acc entra" style="--d:1100ms">
-        <a class="btn btn--matcha" href="demo.html">
-          Abrir la demo guiada
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a class="btn btn--fantasma" href="#en-vivo">Verla funcionar</a>
+      <p class="portada__lead">Un QR en cada artesanía amazónica. Lo escaneas y conoces a quien la hizo.</p>
+      <div class="acciones">
+        <a class="btn btn--matcha" href="crear.html">Crear un QR</a>
+        <a class="btn btn--claro" href="pieza.html?p=p1">Ver una historia</a>
       </div>
     </div>
-    <a class="portada__bajar" href="#problema" aria-label="Bajar a la propuesta">
-      <span></span>
+    <a class="colgante" id="colgante" href="pieza.html?p=p1" aria-label="Abrir la historia del collar de huayruro y achira">
+      <span class="colgante__cuerda" aria-hidden="true"></span>
+      <span class="colgante__tarjeta">
+        <img src="img/web/collar-800.webp" alt="" width="640" height="800">
+        <span class="colgante__qr" data-qr="p1"></span>
+        <b>Escanéame</b>
+      </span>
     </a>
-    <p class="portada__pie">Condorcanqui, Amazonas · Prototipo con datos ficticios</p>
   </section>
 
-  <!-- FRANJA -->
-  <div class="franja" aria-hidden="true">
-    <div class="franja__pista">
-      <span>Agente Negocio</span><i></i><span>Agente Marca</span><i></i><span>Mercado ManosVivas</span><i></i><span>Sin formularios</span><i></i><span>Sin contraseñas</span><i></i><span>Desde su WhatsApp</span><i></i>
-      <span>Agente Negocio</span><i></i><span>Agente Marca</span><i></i><span>Mercado ManosVivas</span><i></i><span>Sin formularios</span><i></i><span>Sin contraseñas</span><i></i><span>Desde su WhatsApp</span><i></i>
-    </div>
-  </div>
-
-  <!-- PROBLEMA -->
-  <section class="seccion" id="problema">
-    <div class="contenedor">
-      <span class="rotulo rev">El problema</span>
-      <p class="frase rev">Las artesanas ya saben crear piezas que valen. Lo que les falta es saber <em>cuánto les cuesta hacerlas</em> y cómo llegar a quien las quiere comprar.</p>
-      <div class="problema__cols">
-        <div class="problema__col rev">
-          <span class="problema__n">01</span>
-          <h3>Cuentan de memoria</h3>
-          <p>Las ventas del día, los materiales que compraron y el tiempo que tomó cada pieza viven en la cabeza de quien vende. Así es difícil saber si ganan o si apenas recuperan lo gastado.</p>
-        </div>
-        <div class="problema__col rev">
-          <span class="problema__n">02</span>
-          <h3>Venden por intermediarios</h3>
-          <p>Sin un canal propio, el precio final lo decide quien compra al por mayor. Cada pieza sigue su camino sin que nadie lleve la historia de quién la hizo.</p>
-        </div>
-        <div class="problema__col rev">
-          <span class="problema__n">03</span>
-          <h3>No pueden aprender otro sistema</h3>
-          <p>Un sistema que pide formularios, contraseñas y una app nueva no se usa en la chacra ni después de un día de trabajo. La herramienta tiene que llegar donde ya están.</p>
-        </div>
-      </div>
+  <!-- tres preguntas que hoy nadie responde -->
+  <section class="fijo preguntas" id="preguntas" aria-label="Lo que hoy no se sabe de una pieza">
+    <div class="fijo__marco">
+      <figure class="pregunta"><img src="img/web/canasta.webp" alt="Canasta tejida en crema y verde" loading="lazy"><h2>¿Quién la hizo?</h2></figure>
+      <figure class="pregunta"><img src="img/web/cantaro.webp" alt="Cántaro de cerámica en crema y verde" loading="lazy"><h2>¿Dónde nació?</h2></figure>
+      <figure class="pregunta"><img src="img/web/semillas.webp" alt="Semillas rojas y negras sobre madera" loading="lazy"><h2>¿Cuánto trabajo lleva?</h2></figure>
     </div>
   </section>
 
-  <!-- TRES PIEZAS -->
-  <section class="seccion seccion--menta" id="piezas">
-    <div class="contenedor">
-      <div class="encabezado">
-        <div>
-          <span class="rotulo rev">La solución</span>
-          <h2 class="rev">Tres piezas, un solo sistema.</h2>
-        </div>
-        <p class="rev">Cada persona usa el canal que ya le queda cómodo. Por debajo es la misma información: lo que se escribe en WhatsApp aparece al instante en la app de la coordinadora y en el catálogo del comprador.</p>
+  <!-- el tejido se vuelve QR -->
+  <section class="fijo trama" id="trama">
+    <div class="fijo__marco">
+      <div class="trama__texto">
+        <h2 id="trama-t">Un tejido guarda las respuestas.</h2>
+        <a class="btn btn--matcha" id="trama-ir" href="pieza.html?p=p1">Abrir la historia</a>
       </div>
-      <div class="piezas">
-        <article class="pieza rev">
-          <div class="pieza__img revela falta" data-falta="img/pilar-negocio.jpg">
-            <img src="img/pilar-negocio.jpg" alt="Teléfono con un chat, cuaderno con cuentas, bolsa de monedas y semillas sobre una mesa junto al río" loading="lazy" onerror="this.remove()">
-            <span class="pieza__num">01</span>
-          </div>
-          <div class="pieza__cuerpo">
-            <span class="pieza__canal">WhatsApp · para cada artesana</span>
-            <h3>Agente Negocio</h3>
-            <p>Cuenta la venta como se la contaría a una vecina. El agente anota, separa el material que compró para después del costo de lo que vendió hoy y le muestra cuánto ganó en el día.</p>
-            <ul>
-              <li>Ventas, materiales y trabajo en un solo resumen</li>
-              <li>Acepta texto y audio</li>
-            </ul>
-          </div>
-        </article>
-        <article class="pieza rev" style="--retraso:120ms">
-          <div class="pieza__img revela falta" data-falta="img/pilar-marca.jpg">
-            <img src="img/pilar-marca.jpg" alt="Collar de semillas rojas y negras sobre una tabla de madera" loading="lazy" onerror="this.remove()">
-            <span class="pieza__num">02</span>
-          </div>
-          <div class="pieza__cuerpo">
-            <span class="pieza__canal">WhatsApp · para cada artesana</span>
-            <h3>Agente Marca</h3>
-            <p>Manda la foto de su pieza y recibe un nombre, una descripción y una publicación para redes. Ella aprueba o cambia el texto antes de que se publique.</p>
-            <ul>
-              <li>No inventa el origen ni el significado del diseño</li>
-              <li>Nada se publica sin su aprobación</li>
-            </ul>
-          </div>
-        </article>
-        <article class="pieza rev" style="--retraso:240ms">
-          <div class="pieza__img revela falta" data-falta="img/pilar-mercado.jpg">
-            <img src="img/pilar-mercado.jpg" alt="Tableta mostrando un catálogo de piezas hechas a mano en tonos verdes y crema" loading="lazy" onerror="this.remove()">
-            <span class="pieza__num">03</span>
-          </div>
-          <div class="pieza__cuerpo">
-            <span class="pieza__canal">Web y app · compradores y coordinadoras</span>
-            <h3>Mercado ManosVivas</h3>
-            <p>Un catálogo colectivo donde cada pieza tiene nombre de quien la hizo, comunidad, material y cómo se compone su precio. El comprador pide y la coordinadora lo recibe.</p>
-            <ul>
-              <li>Historia y trazabilidad en cada ficha</li>
-              <li>Pedidos que llegan al WhatsApp de la coordinadora</li>
-            </ul>
-          </div>
-        </article>
+      <canvas id="trama-lienzo" width="900" height="900" role="img" aria-label="Un tejido que se transforma en un código QR. El código abre la historia de un collar de huayruro."></canvas>
+    </div>
+  </section>
+
+  <section class="galeria" id="piezas">
+    <div class="galeria__cab">
+      <h2>Cada una tiene nombre.</h2>
+      <div class="galeria__flechas">
+        <button type="button" id="gal-ant" aria-label="Piezas anteriores"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="gal-sig" aria-label="Piezas siguientes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <ul class="tira" id="tira" tabindex="0" aria-label="Piezas con su historia"></ul>
+    <noscript><p class="galeria__aviso">Activa JavaScript para ver las piezas y sus códigos QR.</p></noscript>
+  </section>
+
+  <section class="pasos" id="pasos">
+    <h2 class="pasos__t rev">Tres pasos. Un minuto.</h2>
+    <div class="paneles">
+      <a class="panel" href="crear.html"><img src="img/web/bolso.webp" alt="Bolso tejido verde" loading="lazy"><span><b>1</b>Toma la foto</span></a>
+      <a class="panel" href="crear.html"><img src="img/web/rosa-800.webp" alt="Ilustración de una artesana de espaldas frente al río, separando semillas" loading="lazy"><span><b>2</b>Cuenta la historia con tu voz</span></a>
+      <a class="panel" href="crear.html"><img src="img/web/collar-800.webp" alt="Collar de semillas sobre madera" loading="lazy"><i class="panel__qr" data-qr="p1" aria-hidden="true"></i><span><b>3</b>Cuelga el QR</span></a>
+    </div>
+    <a class="btn btn--selva pasos__btn" href="crear.html">Crear mi primer QR</a>
+  </section>
+
+  <section class="reparto">
+    <img class="reparto__img" src="img/web/collar-detalle.webp" alt="Detalle de un collar de semillas rojas y negras" loading="lazy" data-par="0.1">
+    <div class="reparto__in rev">
+      <h2>S/40, a la vista.</h2>
+      <div class="barra" role="img" aria-label="De 40 soles: 11 de materiales, 6.50 de empaque, 10 por su trabajo y 12.50 de ganancia">
+        <i style="--w:27.5;--c:#BDD3A7"><b>S/11</b>Material</i>
+        <i style="--w:16.25;--c:#E8EDD6"><b>S/6.50</b>Empaque</i>
+        <i style="--w:25;--c:#90AD2E"><b>S/10</b>Su trabajo</i>
+        <i style="--w:31.25;--c:#FFCA39"><b>S/12.50</b>Su ganancia</i>
       </div>
     </div>
   </section>
 
-  <!-- EN VIVO -->
-  <section class="seccion seccion--oscura" id="en-vivo">
-    <div class="contenedor vivo">
-      <div class="vivo__texto">
-        <span class="rotulo rev">En vivo</span>
-        <h2 class="rev">Dos mensajes. Y por primera vez sabe cuánto ganó.</h2>
-        <ol class="vivo__fases" id="fases">
-          <li class="fase" data-fase="0">
-            <b>Cuenta la venta con sus palabras</b>
-            <span>Sin formularios. El agente entiende “dos collares” y “80 soles”.</span>
-          </li>
-          <li class="fase" data-fase="1">
-            <b>El agente la registra</b>
-            <span>Ingreso, piezas y el acumulado del día, en una tarjeta.</span>
-          </li>
-          <li class="fase" data-fase="2">
-            <b>Pide su resumen</b>
-            <span>Materiales, empaque y el valor de sus horas se descuentan. Lo que queda es su ganancia.</span>
-          </li>
-        </ol>
-        <a class="btn btn--matcha rev" href="demo.html">Probarlo en la demo</a>
+  <section class="vivo" id="en-vivo">
+    <div class="vivo__texto">
+      <h2 class="rev">Vende por WhatsApp. Sabe cuánto ganó.</h2>
+      <ol class="vivo__fases">
+        <li class="fase" data-fase="0">Cuenta la venta</li>
+        <li class="fase" data-fase="1">Queda anotada</li>
+        <li class="fase" data-fase="2">Ve su ganancia</li>
+      </ol>
+      <div class="acciones">
+        <a class="btn btn--matcha" data-wsp="Hola" hidden>Escribirle a SenIA</a>
+        <a class="btn btn--claro" href="demo.html">Probar la demo</a>
       </div>
-
-      <div class="telefono-m rev" id="telefono" aria-label="Animación de una conversación con el Agente Negocio">
-        <div class="telefono-m__barra">
-          <span class="telefono-m__av" aria-hidden="true">MV</span>
-          <div><b>ManosVivas</b><small id="tm-estado">en línea</small></div>
-        </div>
-        <div class="telefono-m__hilo" id="tm-hilo" aria-live="off"></div>
-        <div class="telefono-m__pie">
-          <div class="telefono-m__caja" id="tm-caja"><span id="tm-texto"></span><i class="cursor"></i></div>
-          <span class="telefono-m__enviar" aria-hidden="true">
-            <svg viewBox="0 0 20 20"><path d="M3 10l14-7-5 14-2-6z" fill="currentColor"/></svg>
-          </span>
-        </div>
-      </div>
+    </div>
+    <div class="telefono-m" id="telefono" role="img" aria-label="Conversación de ejemplo: la artesana escribe que vendió dos collares por 80 soles y el agente le muestra una ganancia de 25 soles">
+      <div class="telefono-m__barra"><img src="img/Logo_vector.svg" alt="" width="36" height="38"><div><b>SenIA</b><small id="tm-estado">en línea</small></div></div>
+      <div class="telefono-m__hilo" id="tm-hilo"></div>
+      <div class="telefono-m__pie"><div class="telefono-m__caja"><span id="tm-texto"></span><i class="cursor"></i></div>
+        <span class="telefono-m__enviar"><svg viewBox="0 0 20 20"><path d="M3 10l14-7-5 14-2-6z" fill="currentColor"/></svg></span></div>
     </div>
   </section>
 
-  <!-- UN DÍA -->
-  <section class="seccion" id="dia">
-    <div class="contenedor dia">
-      <figure class="dia__figura">
-        <div class="marco revela rev falta" data-falta="img/rosa-dia.jpg">
-          <img src="img/rosa-dia.jpg" alt="Ilustración de una artesana de espaldas separando semillas junto al río al atardecer, con su teléfono en la mesa" loading="lazy" onerror="this.remove()">
-        </div>
-        <figcaption>Ilustración referencial generada con IA. No representa a una persona real de la asociación.</figcaption>
-      </figure>
-      <div>
-        <span class="rotulo rev">Así se ve un día</span>
-        <h2 class="rev dia__titulo">Cinco mensajes, sin formularios.</h2>
-        <ol class="pasos" id="pasos">
-          <li class="paso rev">
-            <span class="paso__n">01</span>
-            <div>
-              <h3>Cuenta la venta</h3>
-              <p>Rosa escribe lo que vendió, como lo diría en voz alta.</p>
-              <code>vendí dos collares por 80 soles</code>
-            </div>
-          </li>
-          <li class="paso rev">
-            <span class="paso__n">02</span>
-            <div>
-              <h3>Anota el material</h3>
-              <p>Si lo que compró es para la semana que viene, el agente lo separa. No se descuenta de la ganancia de hoy.</p>
-              <code>compré mostacilla por 60 soles</code>
-            </div>
-          </li>
-          <li class="paso rev">
-            <span class="paso__n">03</span>
-            <div>
-              <h3>Mira cuánto ganó</h3>
-              <p>El resumen muestra ventas, materiales, empaque, el valor de su trabajo y la ganancia estimada.</p>
-              <code>resumen</code>
-            </div>
-          </li>
-          <li class="paso rev">
-            <span class="paso__n">04</span>
-            <div>
-              <h3>Publica una pieza nueva</h3>
-              <p>Envía la foto, pone su precio y revisa el texto que propone el agente.</p>
-              <code>foto → precio → aprobar</code>
-            </div>
-          </li>
-          <li class="paso rev">
-            <span class="paso__n">05</span>
-            <div>
-              <h3>Recibe pedidos sin salir de casa</h3>
-              <p>La coordinadora confirma el pedido en la app. Si un audio no se entiende bien, lo escucha una persona, no el sistema.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
+  <section class="monte">
+    <h2 class="rev">Sale del monte sin tumbarlo.</h2>
+    <div class="mosaico">
+      <figure class="m1"><img src="img/web/semillas-cuencos.webp" alt="Ilustración de cuencos con semillas" loading="lazy"><figcaption><b>Semillas</b>Las que ya cayeron</figcaption></figure>
+      <figure class="m2"><img src="img/web/tejido-hebra.webp" alt="Trama de fibra natural con una hebra suelta" loading="lazy"><figcaption><b>Chambira</b>Se corta el cogollo, no la palmera</figcaption></figure>
+      <figure class="m3"><img src="img/web/cesta.webp" alt="Borde de una cesta trenzada" loading="lazy"><figcaption><b>Tamshi</b>Liana que rebrota</figcaption></figure>
+      <figure class="m4"><img src="img/web/cuenco.webp" alt="Cuenco de cerámica" loading="lazy"><figcaption><b>Arcilla</b>De la orilla del río</figcaption></figure>
+      <figure class="m5"><img src="img/web/telar.webp" alt="Tejido en el telar" loading="lazy"><figcaption><b>Algodón nativo</b>De la chacra familiar</figcaption></figure>
     </div>
   </section>
 
-  <!-- TRAZABILIDAD -->
-  <section class="seccion seccion--menta" id="trazabilidad">
-    <div class="contenedor traza">
-      <div class="traza__img revela rev falta" data-falta="img/pieza-trazabilidad.jpg">
-        <img src="img/pieza-trazabilidad.jpg" alt="Detalle de un tejido en fibra natural, crema y verde, con una hebra suelta" loading="lazy" onerror="this.remove()">
-        <div class="traza__sello" aria-hidden="true">
-          <span>MV-AM-P2-A1</span>
-          <b>Hecho en Santa María de Nieva</b>
-        </div>
-      </div>
-      <div>
-        <span class="rotulo rev">Trazabilidad</span>
-        <h2 class="rev">Quién la hizo, de dónde viene y cuánto vale su trabajo.</h2>
-        <dl class="traza__lista rev">
-          <div class="traza__fila"><dt>Técnica</dt><dd>Tejido en fibra de chambira, con la técnica que se aprende de madres y abuelas.</dd></div>
-          <div class="traza__fila"><dt>Materiales</dt><dd>Fibra de palmera cosechada del cogollo, sin tumbar el árbol.</dd></div>
-          <div class="traza__fila"><dt>Dónde se hizo</dt><dd>Comunidad, distrito y tiempo de acceso, para que el comprador sepa de dónde viene.</dd></div>
-          <div class="traza__fila"><dt>Precio justo</dt><dd>Materiales, empaque, el valor de las horas de trabajo y la ganancia, a la vista.</dd></div>
-        </dl>
-      </div>
+  <section class="real" id="real">
+    <h2 class="rev">Qué es real y qué no.</h2>
+    <div class="real__cols">
+      <details open>
+        <summary>Ya funciona</summary>
+        <ul>
+          <li>Los QR se escanean con la cámara del teléfono y abren la historia.</li>
+          <li>Crear, descargar e imprimir la etiqueta, sin registro.</li>
+          <li>WhatsApp, app y mercado de la demo se actualizan entre sí.</li>
+          <li data-wsp hidden>El WhatsApp de SenIA responde, anota cuentas y crea el QR con la foto.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Es de ejemplo</summary>
+        <ul>
+          <li>La asociación, las artesanas, los compradores y los pedidos son ficticios.</li>
+          <li>Las comunidades existen, pero ninguna ha sido consultada.</li>
+          <li>Las imágenes se generaron con IA: no muestran piezas ni personas reales.</li>
+          <li>En la demo, WhatsApp, la lectura de fotos y la transcripción de audios están simulados.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Lo que sigue</summary>
+        <ul>
+          <li data-sin-wsp>Conectar el número de WhatsApp: el programa ya está hecho y probado.</li>
+          <li>Diez entrevistas con una asociación.</li>
+          <li>Un piloto de seis semanas por WhatsApp.</li>
+          <li>Medir el costo real de WhatsApp Business por artesana.</li>
+          <li>Todavía no hay convenios ni pilotos firmados.</li>
+        </ul>
+      </details>
     </div>
   </section>
 
-  <!-- EJES -->
-  <section class="seccion" id="ejes">
-    <div class="contenedor">
-      <div class="encabezado">
-        <div>
-          <span class="rotulo rev">El reto</span>
-          <h2 class="rev">Lo que pide Amazonía Viva.</h2>
-        </div>
-        <p class="rev">Tres ejes que el sistema evidencia, no solo declara.</p>
-      </div>
-      <div class="ejes">
-        <div class="eje rev">
-          <span class="eje__barra"></span>
-          <span class="rotulo">Bioeconomía</span>
-          <h3>Materia que se cosecha, no se tala</h3>
-          <p>Semillas que el bosque ya soltó, fibra de cogollo, lianas de corte selectivo, madera caída. La ficha dice de dónde sale cada material.</p>
-        </div>
-        <div class="eje rev" style="--retraso:120ms">
-          <span class="eje__barra"></span>
-          <span class="rotulo">Biodiversidad</span>
-          <h3>Práctica visible para el comprador</h3>
-          <p>Cuando la trazabilidad muestra cómo se obtuvo el material, quien compra puede elegir piezas que cuidan el monte.</p>
-        </div>
-        <div class="eje rev" style="--retraso:240ms">
-          <span class="eje__barra"></span>
-          <span class="rotulo">Comunidades</span>
-          <h3>Ellas deciden, la tecnología acompaña</h3>
-          <p>Nadie tiene que instalar una app. El agente pide ayuda a una persona cuando no entiende, y la asociación decide qué se publica.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HONESTIDAD -->
-  <section class="seccion seccion--menta" id="honestidad">
-    <div class="contenedor honesto">
-      <div>
-        <span class="rotulo rev">Qué es real y qué no</span>
-        <h2 class="rev honesto__titulo">Lo que mostramos, sin adornos.</h2>
-        <p class="rev honesto__intro">Este es un prototipo en etapa de idea. Funciona como demostración; todavía no hay usuarias reales ni datos de campo.</p>
-      </div>
-      <ul class="rev">
-        <li><b>Real</b><span>La sincronía entre canales. Lo que pasa en WhatsApp aparece en la app y en el catálogo sin recargar.</span></li>
-        <li><b>Simulado</b><span>El servidor, la base de datos y la API de WhatsApp. Todo corre en el navegador con datos de ejemplo.</span></li>
-        <li><b>Simulado</b><span>La transcripción de audio y el análisis de fotos son respuestas preparadas. En producción irían sobre un modelo real con revisión humana.</span></li>
-        <li><b>Ficticio</b><span>La asociación, las artesanas, los compradores y los pedidos. Las comunidades y distritos son reales y se usan solo como contexto geográfico.</span></li>
-        <li><b>Referencial</b><span>Las imágenes de esta página fueron generadas con IA. No muestran piezas ni personas de la asociación.</span></li>
-        <li><b>Por validar</b><span>Cómo trabajan realmente las asociaciones, cuánto pagarían y si el registro por WhatsApp funciona en campo.</span></li>
-        <li><b>Pendiente</b><span>Ningún convenio, alianza ni piloto está firmado. Las cifras institucionales que se citen deben llevar su fuente oficial y fecha.</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- PRÓXIMOS PASOS -->
-  <section class="seccion" id="siguiente">
-    <div class="contenedor">
-      <div class="encabezado">
-        <div>
-          <span class="rotulo rev">Qué sigue</span>
-          <h2 class="rev">Escuchar antes de construir.</h2>
-        </div>
-        <p class="rev">Antes de escribir más código, queremos escuchar a las personas que lo usarían.</p>
-      </div>
-      <div class="hitos">
-        <article class="hito rev">
-          <span class="hito__n">1</span>
-          <h3>Entrevistas en campo</h3>
-          <p>Diez conversaciones con una asociación: cómo llegan los pedidos, quién coordina, qué registran hoy y en qué.</p>
-        </article>
-        <article class="hito rev" style="--retraso:120ms">
-          <span class="hito__n">2</span>
-          <h3>Piloto con una asociación</h3>
-          <p>Seis semanas con el Agente Negocio por WhatsApp. Medimos cuántas registran a diario y si el resumen les sirve para fijar precios.</p>
-        </article>
-        <article class="hito rev" style="--retraso:240ms">
-          <span class="hito__n">3</span>
-          <h3>Validar el canal técnico</h3>
-          <p>Probar el envío de códigos por WhatsApp Business, el costo real por conversación y el modo sin conexión de la app.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- CIERRE -->
   <section class="cierre">
-    <div class="contenedor cierre__in">
-      <h2 class="rev">Conocer cuánto gano. Promocionar lo que creo. <em>Vender a más.</em></h2>
-      <p class="rev">Abre la demo y recorre los tres canales. Todo lo que pasa en WhatsApp aparece en la app y en el catálogo al mismo tiempo.</p>
-      <div class="cierre__acc rev">
-        <a class="btn btn--matcha" href="demo.html">
-          Abrir la demo guiada
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+    <img src="img/web/rio-tarde.webp" alt="Ilustración de casas sobre pilotes junto a un río amazónico al atardecer" loading="lazy" data-par="0.12">
+    <div class="cierre__in">
+      <h2 class="rev">Que se sepa quién la hizo.</h2>
+      <div class="acciones">
+        <a class="btn btn--matcha" href="crear.html">Crear un QR</a>
+        <a class="btn btn--claro" href="mercado.html">Ver el Mercado</a>
       </div>
     </div>
-    <img class="cierre__hoja" src="img/Logo_vector.svg" alt="" aria-hidden="true">
   </section>
-
 </main>
 
 <footer class="pie">
-  <div class="contenedor pie__in">
-    <span>ManosVivas · Prototipo para Impact Startup Competition 2027</span>
-    <span>Datos ficticios. Imágenes generadas con IA. Comunidades reales usadas solo como contexto geográfico.</span>
-  </div>
+  <span>SenIA · Prototipo para Impact Startup Competition 2027, reto Amazonía Viva</span>
+  <span>Datos ficticios. Imágenes generadas con IA. <a href="privacidad.html">Privacidad</a></span>
 </footer>
 
 <script src="js/tema.js"></script>
+<script src="js/conexion.js"></script>
+<script src="js/semilla.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/historia.js"></script>
 <script src="js/landing.js"></script>
 </body>
 </html>

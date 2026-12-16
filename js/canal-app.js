@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Canal 2 — la app de la coordinadora
+/* SenIA · Canal 2 — la app de la coordinadora
  * Entra con un código de un solo uso que llega por WhatsApp. Desde aquí se
  * confirman pedidos, se reparte la producción y se resuelve lo que el agente
  * no pudo entender solo.
@@ -16,6 +16,7 @@ window.MV = window.MV || {};
   let pestana = 'inicio';
   let pasoAcceso = 'telefono';
   let candidata = null;
+  let enfocar = false; // solo al llegar a la pantalla del código, no en cada redibujo
 
   function montar(contenedor) {
     raiz = contenedor;
@@ -28,7 +29,7 @@ window.MV = window.MV || {};
     const a = A().artesana(candidata);
     if (pasoAcceso === 'telefono') {
       return `<div class="app">
-        <div class="app__barra"><div><h3>ManosVivas</h3><small>Asociación Manos Vivas · Condorcanqui</small></div></div>
+        <div class="app__barra"><div><h3>SenIA</h3><small>Asociación Manos Vivas · Condorcanqui</small></div></div>
         <div class="acceso">
           <div style="font-size:42px" aria-hidden="true"></div>
           <h3>Entra con tu número</h3>
@@ -49,7 +50,7 @@ window.MV = window.MV || {};
       </div>`;
     }
     return `<div class="app">
-      <div class="app__barra"><div><h3>ManosVivas</h3><small>Verificando tu número</small></div></div>
+      <div class="app__barra"><div><h3>SenIA</h3><small>Verificando tu número</small></div></div>
       <div class="acceso">
         <div style="font-size:42px" aria-hidden="true"></div>
         <h3>Revisa tu WhatsApp</h3>
@@ -74,7 +75,7 @@ window.MV = window.MV || {};
       q('#ac-pedir').addEventListener('click', async (e) => {
         e.target.disabled = true; e.target.textContent = 'Enviando…';
         await A().api.pedirCodigo(candidata);
-        pasoAcceso = 'codigo';
+        pasoAcceso = 'codigo'; enfocar = true;
         pintar();
         U().avisar('whatsapp', 'Código de acceso enviado al chat');
       });
@@ -84,13 +85,13 @@ window.MV = window.MV || {};
         const ok = await A().api.validarCodigo(candidata, v);
         if (!ok) {
           const err = q('#ac-error');
-          if (err) err.textContent = 'Ese código no coincide. Míralo otra vez en el chat de WhatsApp.';
+          if (err) err.textContent = 'Ese código no coincide o ya venció. Míralo en el chat o pide uno nuevo.';
         }
       });
       q('#ac-codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') q('#ac-entrar').click(); });
       q('#ac-ver-chat').addEventListener('click', () => MV.app.irA('whatsapp'));
       q('#ac-volver').addEventListener('click', () => { pasoAcceso = 'telefono'; pintar(); });
-      setTimeout(() => { const c = q('#ac-codigo'); if (c) c.focus(); }, 80);
+      if (enfocar) { enfocar = false; setTimeout(() => { const c = q('#ac-codigo'); if (c) c.focus(); }, 80); }
     }
   }
 
@@ -134,7 +135,7 @@ window.MV = window.MV || {};
           <div class="campo">
             <label for="tr-${t.id}">Lo que dijo ${U().escapar(a.corto)}, según la coordinadora</label>
             <select id="tr-${t.id}">
-              ${S().productos.filter((p) => p.artesanaId === t.artesanaId || true).slice(0, 7)
+              ${S().productos.slice().sort((x, y) => (y.artesanaId === t.artesanaId) - (x.artesanaId === t.artesanaId)).slice(0, 7)
                 .map((p) => `<option value="${p.id}">Vendió 1 ${U().escapar(p.singular)} · ${U().moneda(p.precio)}</option>`).join('')}
             </select>
           </div>
@@ -221,7 +222,7 @@ window.MV = window.MV || {};
     abiertos.forEach((p) => {
       p.items.forEach((it) => {
         const prod = A().producto(it.productoId);
-        const hechas = (p.avance && p.avance[it.productoId]) || (p.estado === 'listo' ? it.cantidad : 0);
+        const hechas = p.estado === 'listo' ? it.cantidad : (p.avance && p.avance[it.productoId]) || 0;
         const col = hechas >= it.cantidad ? 'terminado' : (hechas > 0 || p.estado === 'en produccion' ? 'proceso' : 'pendiente');
         tarjetas[col].push(`<div class="kanban__card">
           <b>${U().escapar(prod.nombre)}</b>
@@ -269,11 +270,33 @@ window.MV = window.MV || {};
     </div>`;
   }
 
+  function vistaQr() {
+    const lista = S().productos.filter((p) => p.estado === 'publicado');
+    return `<div class="bloque">
+      <div class="bloque__cabeza"><h4>Etiquetas con QR</h4><span class="rotulo">${lista.length} piezas</span></div>
+      <p style="font-size:13px;color:var(--tinta-2);margin-bottom:12px">Imprime, recorta y cuelga una en cada pieza.</p>
+      <button class="boton" id="qr-todas">Imprimir todas</button>
+      <p id="qr-error" role="alert" style="color:var(--alerta);font-size:13px;margin-top:8px"></p>
+    </div>` + lista.map((p) => `<div class="bloque">
+      <div class="bloque__cabeza"><h4>${U().escapar(p.nombre)}</h4><span class="rotulo">${U().escapar(A().artesana(p.artesanaId).corto)}</span></div>
+      ${U().bloqueQr(p)}</div>`).join('');
+  }
+
   /* --- armazón -------------------------------------------------------------- */
+  const ICONO = {
+    inicio: '<path d="M3.5 10L11 3.6 18.5 10v8.4h-5.2v-5H8.7v5H3.5z"/>',
+    pedidos: '<path d="M4 7.5h14l-1.2 11H5.2zM7.6 7.5a3.4 3.4 0 016.8 0"/>',
+    produccion: '<path d="M4 4.5v13M11 4.5v13M18 4.5v13M2.5 8h17M2.5 14h17"/>',
+    socias: '<circle cx="8" cy="7.6" r="3.1"/><path d="M2.6 18c.4-3.6 2.6-5.4 5.4-5.4s5 1.8 5.4 5.4M14.4 5a3 3 0 010 5.4M16 13.2c2 .7 3.1 2.3 3.4 4.8"/>',
+    qr: '<path d="M3.5 3.5h5.6v5.6H3.5zM12.9 3.5h5.6v5.6h-5.6zM3.5 12.9h5.6v5.6H3.5zM13 13h2.4v2.4M18.4 13v5.4H13"/>',
+  };
+  const icono = (k) => `<svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${ICONO[k]}</svg>`;
+
   const TABS = [
     { id: 'inicio', ic: '', t: 'Inicio' },
     { id: 'pedidos', ic: '', t: 'Pedidos' },
     { id: 'produccion', ic: '', t: 'Producción' },
+    { id: 'qr', ic: '', t: 'QR' },
     { id: 'socias', ic: '', t: 'Socias' },
   ];
 
@@ -285,25 +308,28 @@ window.MV = window.MV || {};
       return;
     }
     const yo = A().artesana(S().acceso.artesanaId);
-    const cuerpo = ({ inicio: vistaInicio, pedidos: vistaPedidos, produccion: vistaProduccion, socias: vistaSocias })[pestana]();
+    const cuerpo = ({ inicio: vistaInicio, pedidos: vistaPedidos, produccion: vistaProduccion, socias: vistaSocias, qr: vistaQr })[pestana]();
     const alertas = S().tareas.filter((t) => t.estado === 'pendiente').length +
       S().pedidos.filter((p) => p.estado === 'solicitado').length;
 
+    const cuerpoPrevio = raiz.querySelector('#app-cuerpo');
+    const scroll = cuerpoPrevio && cuerpoPrevio.dataset.pestana === pestana ? cuerpoPrevio.scrollTop : 0;
     raiz.innerHTML = `<div class="app">
       <div class="app__barra">
         ${U().avatar(yo, 38)}
         <div><h3>${U().escapar(yo.corto)}</h3><small>${yo.rol === 'coordinadora' ? 'Coordinadora' : 'Socia'} · ${U().escapar(yo.comunidad)}</small></div>
         <button class="app__salir" id="app-salir">Salir</button>
       </div>
-      <div class="app__cuerpo" id="app-cuerpo">${cuerpo}</div>
+      <div class="app__cuerpo" id="app-cuerpo" data-pestana="${pestana}">${cuerpo}</div>
       <div class="app__tabs" role="tablist" aria-label="Secciones de la app">
         ${TABS.map((t) => `<button class="app__tab" role="tab" data-tab="${t.id}"
           aria-selected="${t.id === pestana}">
-          <em aria-hidden="true">${t.ic}</em>${t.t}
+          <em aria-hidden="true">${icono(t.id)}</em>${t.t}
           ${t.id === 'inicio' && alertas ? `<span class="globo">${alertas}</span>` : ''}
         </button>`).join('')}
       </div>
     </div>`;
+    raiz.querySelector('#app-cuerpo').scrollTop = scroll;
     cablear();
   }
 
@@ -317,22 +343,15 @@ window.MV = window.MV || {};
     raiz.querySelectorAll('[data-aceptar]').forEach((b) => {
       b.addEventListener('click', async () => {
         b.disabled = true; b.textContent = 'Confirmando…';
-        const id = b.dataset.aceptar;
-        await A().api.cambiarEstadoPedido(id, 'en produccion', 'app', 'Yanua confirmó el pedido y repartió el trabajo');
-        const p = S().pedidos.find((x) => x.id === id);
-        const prod = A().producto(p.items[0].productoId);
-        A().agregarMensaje(prod.artesanaId, {
-          de: 'bot', tipo: 'texto',
-          texto: ` *Trabajo nuevo para ti*\nYanua te asignó ${p.items[0].cantidad} ${p.items[0].cantidad === 1 ? prod.singular : prod.plural} del pedido ${p.id}.\n\nAvísame cuando vayas terminando y lo voy anotando. `,
-        });
-        A().notificar('asignacion');
+        await A().api.confirmarPedido(b.dataset.aceptar, 'app');
       });
     });
 
     raiz.querySelectorAll('[data-avanzar]').forEach((b) => {
       b.addEventListener('click', async () => {
         b.disabled = true;
-        await A().api.cambiarEstadoPedido(b.dataset.avanzar, b.dataset.estado, 'app', b.textContent);
+        if (b.dataset.estado === 'en produccion') await A().api.confirmarPedido(b.dataset.avanzar, 'app');
+        else await A().api.cambiarEstadoPedido(b.dataset.avanzar, b.dataset.estado, 'app', b.dataset.estado === 'listo' ? 'Yanua lo marcó listo para enviar' : 'Yanua lo envió');
       });
     });
 
@@ -350,6 +369,24 @@ window.MV = window.MV || {};
         U().avisar('whatsapp', 'Se le avisó por WhatsApp que su venta quedó anotada');
       });
     });
+
+    U().cablearQr(raiz);
+    const todas = raiz.querySelector('#qr-todas');
+    if (todas) {
+      todas.addEventListener('click', async () => {
+        todas.disabled = true; todas.textContent = 'Preparando…';
+        try {
+          await MV.historia.imprimir(S().productos.filter((p) => p.estado === 'publicado').map((p) => {
+            const a = A().artesana(p.artesanaId);
+            return { h: MV.historia.normalizar(MV.historia.deProducto(p, a)), enlace: MV.historia.enlaceProducto(p, a), foto: p.url || (p.img ? MV.historia.ruta(p.img) : null) };
+          }));
+        } catch (e) {
+          console.error('[SenIA] etiquetas', e);
+          raiz.querySelector('#qr-error').textContent = 'No se pudieron crear las etiquetas. Recarga la página e inténtalo otra vez.';
+        }
+        todas.disabled = false; todas.textContent = 'Imprimir todas';
+      });
+    }
 
     raiz.querySelectorAll('.audio-falso__play').forEach((b) => {
       b.addEventListener('click', () => {

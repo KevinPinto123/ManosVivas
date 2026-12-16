@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Almacén
+/* SenIA · Almacén
  * Un solo estado para los tres canales. Patrón observable simple:
  * los canales se suscriben y se redibujan cuando algo cambia, venga de donde venga.
  * La "API" es falsa: funciones async con latencia de 300–600 ms para que la demo
@@ -9,7 +9,7 @@ window.MV = window.MV || {};
 (function (MV) {
   'use strict';
 
-  const CLAVE = 'manosvivas.estado.v6';
+  const CLAVE = 'senia.estado.v7';
   const oyentes = new Set();
   let estado = null;
   let seq = 0;
@@ -20,19 +20,19 @@ window.MV = window.MV || {};
       const crudo = localStorage.getItem(CLAVE);
       if (!crudo) return null;
       const dato = JSON.parse(crudo);
-      return dato && dato.version === 6 ? dato : null;
+      return dato && dato.version === 7 ? dato : null;
     } catch (e) { return null; }
   }
 
   function guardar() {
-    try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* modo privado */ }
+    try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* modo privado o sin espacio */ }
   }
 
   /* --- ciclo ------------------------------------------------------------- */
   function notificar(motivo) {
     guardar();
     oyentes.forEach((fn) => {
-      try { fn(estado, motivo); } catch (e) { console.error('[ManosVivas] oyente falló', e); }
+      try { fn(estado, motivo); } catch (e) { console.error('[SenIA] oyente falló', e); }
     });
   }
 
@@ -216,6 +216,7 @@ window.MV = window.MV || {};
         materiales: f.materiales, claves: f.claves || [], motivo: f.motivo,
         colores: f.colores, estado: 'publicado', descripcion: f.descripcion,
         historia: f.historia, creado: new Date().toISOString(), nuevo: true,
+        tipo: f.tipo, img: f.img, url: f.url || null,
       };
       estado.productos.unshift(nuevo);
       f.productoId = nuevo.id;
@@ -242,6 +243,47 @@ window.MV = window.MV || {};
       return pedido;
     },
 
+    /** Confirma un pedido y avisa a cada artesana lo que le toca. */
+    async confirmarPedido(pid, canal) {
+      const previo = estado.pedidos.find((x) => x.id === pid);
+      if (!previo || previo.estado !== 'solicitado') return null;
+      const coord = artesana(estado.asociacion.coordinadoraId).corto;
+      const p = await api.cambiarEstadoPedido(pid, 'en produccion', canal, `${coord} confirmó el pedido y repartió el trabajo`);
+      p.items.forEach((it) => {
+        const prod = producto(it.productoId);
+        agregarMensaje(prod.artesanaId, {
+          de: 'bot', tipo: 'texto',
+          texto: `*Trabajo nuevo para ti*\n${coord} te asignó ${it.cantidad} ${it.cantidad === 1 ? prod.singular : prod.plural} del pedido ${p.id}.\n\nEscríbeme “terminé 2” cuando vayas avanzando y lo anoto.`,
+        });
+      });
+      notificar('asignacion');
+      return p;
+    },
+
+    /** La artesana avisa cuántas piezas terminó. cantidad = null → todas las que faltan. */
+    async registrarAvance(aid, productoId, cantidad) {
+      await latencia();
+      for (const p of estado.pedidos.filter((x) => x.estado === 'en produccion').reverse()) {
+        const avance = p.avance || {};
+        const it = p.items.find((x) => producto(x.productoId).artesanaId === aid &&
+          (!productoId || x.productoId === productoId) && (avance[x.productoId] || 0) < x.cantidad);
+        if (!it) continue;
+        const prod = producto(it.productoId);
+        const antes = avance[it.productoId] || 0;
+        const hechas = cantidad == null ? it.cantidad : Math.min(it.cantidad, antes + cantidad);
+        p.avance = Object.assign({}, avance, { [it.productoId]: hechas });
+        const sumo = hechas - antes;
+        const texto = `${artesana(aid).corto} terminó ${sumo} ${sumo === 1 ? prod.singular : prod.plural}`;
+        p.historial.push({ ts: new Date().toISOString(), canal: 'whatsapp', texto });
+        const listo = p.items.every((x) => (p.avance[x.productoId] || 0) >= x.cantidad);
+        if (listo) p.estado = 'listo';
+        registrarEvento('whatsapp', `${p.id}: ${texto}`, ['app', 'mercado']);
+        notificar('avance');
+        return { pedido: p, producto: prod, hechas, total: it.cantidad, listo };
+      }
+      return null;
+    },
+
     async cambiarEstadoPedido(pid, nuevoEstado, canal, texto) {
       await latencia();
       const p = estado.pedidos.find((x) => x.id === pid);
@@ -262,7 +304,7 @@ window.MV = window.MV || {};
       estado.acceso.vence = Date.now() + 5 * 60000;
       agregarMensaje(aid, {
         de: 'bot', tipo: 'codigo', codigo,
-        texto: `Tu código para entrar a ManosVivas es *${codigo}*.\n\nVence en 5 minutos. No lo compartas con nadie.`,
+        texto: `Tu código para entrar a SenIA es *${codigo}*.\n\nVence en 5 minutos. No lo compartas con nadie.`,
       });
       estado.personaActiva = aid;
       registrarEvento('whatsapp', `Código de acceso enviado a ${artesana(aid).corto}`, ['whatsapp']);
@@ -272,7 +314,8 @@ window.MV = window.MV || {};
 
     async validarCodigo(aid, codigo) {
       await latencia();
-      const ok = estado.acceso.codigo === String(codigo).trim() && estado.acceso.codigoPara === aid;
+      const ok = estado.acceso.codigo !== null && estado.acceso.codigo === String(codigo).trim() &&
+        estado.acceso.codigoPara === aid && Date.now() < (estado.acceso.vence || 0);
       if (ok) {
         estado.acceso = { autenticada: true, artesanaId: aid, codigo: null, codigoPara: null };
         registrarEvento('app', `${artesana(aid).corto} entró a la app`, []);
@@ -307,7 +350,7 @@ window.MV = window.MV || {};
           texto: `Yanua escuchó tu audio y anotó tu venta: ${cantidad} ${cantidad === 1 ? p.singular : p.plural}, ${estado.config.moneda}${p.precio * cantidad}. \n\nGracias por avisar. `,
         });
       }
-      registrarEvento('app', 'Yanua escuchó el audio de Dolores y registró la venta', ['whatsapp']);
+      registrarEvento('app', `Yanua escuchó el audio de ${artesana(t.artesanaId).corto} y registró la venta`, ['whatsapp']);
       notificar('tarea');
       return t;
     },

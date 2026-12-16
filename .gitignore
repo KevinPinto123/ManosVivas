@@ -13,3 +13,8 @@ desktop.ini
 # dependencias (el proyecto no usa ninguna, pero por si acaso)
 node_modules/
 .vercel
+
+# claves y datos locales: nunca se suben
+.env*
+!.env.example
+.datos/

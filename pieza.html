@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La historia de esta pieza · SenIA</title>
+<meta name="description" content="Conoce a quien hizo esta pieza, de dónde viene y cómo se hizo.">
+<meta property="og:title" content="La historia de esta pieza">
+<meta property="og:description" content="Conoce a quien la hizo, de dónde viene y cómo se hizo.">
+<meta property="og:image" content="https://manosvivas-liart.vercel.app/img/portada.jpg">
+<meta name="theme-color" content="#0B1F10">
+<link rel="icon" type="image/svg+xml" href="img/Logo_vector.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/historia.css">
+<script>
+try {
+  var t = localStorage.getItem('senia.tema');
+  if (t === 'claro') document.documentElement.setAttribute('data-theme', 'light');
+  else if (t === 'oscuro') document.documentElement.setAttribute('data-theme', 'dark');
+} catch (e) {}
+</script>
+</head>
+<body class="p-pieza">
+<main id="pieza"></main>
+<noscript><p style="padding:32px">Esta historia necesita JavaScript. Actívalo y vuelve a abrir el enlace.</p></noscript>
+<footer class="pie" id="pie" hidden><span id="pie-nota"></span><a href="index.html">Qué es SenIA</a></footer>
+<script src="js/tema.js"></script>
+<script src="js/semilla.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/historia.js"></script>
+<script src="js/pieza.js"></script>
+</body>
+</html>

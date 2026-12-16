@@ -1,4 +1,4 @@
-﻿/* ManosVivas · Datos de demostración
+/* SenIA · Datos de demostración
  * ----------------------------------------------------------------------------
  * TODO lo que está aquí es FICTICIO. Las personas, la asociación, los compradores
  * y los pedidos no existen. Los distritos y comunidades de Condorcanqui (Amazonas)
@@ -103,7 +103,7 @@ MV.crearSemilla = function crearSemilla() {
    */
   const productos = [
     {
-      id: 'p1', artesanaId: 'a2', nombre: 'Collar de huayruro y achira', categoria: 'Collares',
+      id: 'p1', img: 'collar', tipo: 'collar', artesanaId: 'a2', nombre: 'Collar de huayruro y achira', categoria: 'Collares',
       singular: 'collar', plural: 'collares', precio: 40, stock: 14,
       costoMaterial: 11, costoEmpaque: 6.5, horas: 1,
       materiales: ['Semillas de huayruro', 'Semillas de achira', 'Hilo encerado'],
@@ -114,7 +114,7 @@ MV.crearSemilla = function crearSemilla() {
       creado: dia(-120).toISOString(),
     },
     {
-      id: 'p2', artesanaId: 'a1', nombre: 'Bolso tejido en chambira', categoria: 'Tejidos',
+      id: 'p2', img: 'bolso', tipo: 'bolso', artesanaId: 'a1', nombre: 'Bolso tejido en chambira', categoria: 'Tejidos',
       singular: 'bolso', plural: 'bolsos', precio: 130, stock: 6,
       costoMaterial: 18, costoEmpaque: 8, horas: 8,
       materiales: ['Fibra de palmera chambira', 'Tinte de hoja y corteza'],
@@ -125,7 +125,7 @@ MV.crearSemilla = function crearSemilla() {
       creado: dia(-96).toISOString(),
     },
     {
-      id: 'p3', artesanaId: 'a2', nombre: 'Aretes de mostacilla y semilla', categoria: 'Pulseras y aretes',
+      id: 'p3', img: 'semillas', tipo: 'aretes', artesanaId: 'a2', nombre: 'Aretes de mostacilla y semilla', categoria: 'Pulseras y aretes',
       singular: 'par de aretes', plural: 'pares de aretes', precio: 30, stock: 22,
       costoMaterial: 7, costoEmpaque: 3, horas: 1,
       materiales: ['Mostacilla de vidrio', 'Semilla de huayruro', 'Gancho hipoalergénico'],
@@ -136,7 +136,7 @@ MV.crearSemilla = function crearSemilla() {
       creado: dia(-80).toISOString(),
     },
     {
-      id: 'p4', artesanaId: 'a3', nombre: 'Cántaro de barro pintado', categoria: 'Cerámica',
+      id: 'p4', img: 'cantaro', tipo: 'ceramica', artesanaId: 'a3', nombre: 'Cántaro de barro pintado', categoria: 'Cerámica',
       singular: 'cántaro', plural: 'cántaros', precio: 180, stock: 3,
       costoMaterial: 14, costoEmpaque: 22, horas: 11,
       materiales: ['Arcilla de orilla', 'Tierras de color', 'Resina vegetal'],
@@ -147,7 +147,7 @@ MV.crearSemilla = function crearSemilla() {
       creado: dia(-150).toISOString(),
     },
     {
-      id: 'p5', artesanaId: 'a4', nombre: 'Canasta de tamshi', categoria: 'Cestería',
+      id: 'p5', img: 'canasta', tipo: 'canasta', artesanaId: 'a4', nombre: 'Canasta de tamshi', categoria: 'Cestería',
       singular: 'canasta', plural: 'canastas', precio: 95, stock: 7,
       costoMaterial: 9, costoEmpaque: 10, horas: 6,
       materiales: ['Tamshi', 'Bombonaje'],
@@ -158,7 +158,7 @@ MV.crearSemilla = function crearSemilla() {
       creado: dia(-70).toISOString(),
     },
     {
-      id: 'p6', artesanaId: 'a5', nombre: 'Faja de algodón nativo', categoria: 'Tejidos',
+      id: 'p6', img: 'telar-v', tipo: 'tejido', artesanaId: 'a5', nombre: 'Faja de algodón nativo', categoria: 'Tejidos',
       singular: 'faja', plural: 'fajas', precio: 110, stock: 4,
       costoMaterial: 12, costoEmpaque: 6, horas: 7,
       materiales: ['Algodón nativo pardo', 'Algodón nativo crema'],
@@ -169,7 +169,7 @@ MV.crearSemilla = function crearSemilla() {
       creado: dia(-45).toISOString(),
     },
     {
-      id: 'p7', artesanaId: 'a4', nombre: 'Individuales de bombonaje (juego de 4)', categoria: 'Cestería',
+      id: 'p7', img: 'tejido', tipo: 'canasta', artesanaId: 'a4', nombre: 'Individuales de bombonaje (juego de 4)', categoria: 'Cestería',
       singular: 'juego de individuales', plural: 'juegos de individuales', precio: 70, stock: 5,
       costoMaterial: 8, costoEmpaque: 5, horas: 4,
       materiales: ['Bombonaje teñido con corteza'],
@@ -324,11 +324,11 @@ MV.crearSemilla = function crearSemilla() {
   msg('a5', -5, 19, 3, 'bot', { tipo: 'texto', texto: 'Anotado. ¿Quieres que la publique en el Mercado con foto?' });
 
   return {
-    version: 6,
+    version: 7,
     config: {
       moneda: 'S/',
       tarifaHora: 10,
-      enlaceMercado: 'manosvivas.pe/mercado',
+      enlaceMercado: 'https://manosvivas-liart.vercel.app/demo.html#mercado',
     },
     asociacion: {
       nombre: 'Asociación de Mujeres Artesanas “Manos Vivas”',
