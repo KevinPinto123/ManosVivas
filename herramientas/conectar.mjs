@@ -54,6 +54,10 @@ function anotar(k, v) {
 const GRAPH = (env.GRAPH_URL || 'https://graph.facebook.com/' + (env.GRAPH_VERSION || 'v26.0')).replace(/\/$/, '');
 const SITIO = (env.URL_PUBLICA || 'https://selia-amazonia.vercel.app').replace(/\/$/, '');
 const tokenApp = env.META_APP_ID + '|' + env.META_APP_SECRET;
+// Los comandos de Vercel van al equipo del proyecto enlazado, aunque la sesión esté en otro equipo.
+let equipo = '';
+try { equipo = JSON.parse(fs.readFileSync('.vercel/project.json', 'utf8')).orgId || ''; } catch {}
+const vercel = (orden, op = {}) => spawnSync('vercel ' + orden + (equipo ? ' --scope ' + equipo : ''), { shell: true, encoding: 'utf8', ...op });
 
 async function meta(ruta, token = env.WHATSAPP_TOKEN, cuerpo) {
   let r;
@@ -145,8 +149,8 @@ if (pide('vercel')) {
     'COORDINADORA_TELEFONO', 'TRANSCRIPCION_CLAVE', 'TRANSCRIPCION_URL', 'TRANSCRIPCION_MODELO', 'WHATSAPP_PLANTILLA_PEDIDO'].filter((k) => env[k]);
   for (const k of lista) {
     // El valor va por la entrada del programa, no por la línea de comandos.
-    const r = spawnSync(`vercel env add ${k} production --force`, { input: env[k], shell: true, encoding: 'utf8' });
-    if (r.status !== 0) alto('Vercel no aceptó ' + k + '. ¿Ya corriste «vercel link»?\n' + String(r.stderr || '').split(env[k]).join('***').trim());
+    const r = vercel(`env add ${k} production --force`, { input: env[k] });
+    if (r.status !== 0) alto('Vercel no aceptó ' + k + '. ¿Ya corriste «vercel link» e iniciaste sesión con «vercel login»?\n' + String(r.stderr || '').split(env[k]).join('***').trim());
     bien(k);
   }
   if (!pide('desplegar')) ojo('Las claves se usan desde el próximo despliegue: corre «vercel --prod» o haz git push.');
@@ -154,13 +158,13 @@ if (pide('vercel')) {
 
 if (todo && process.stdin.isTTY && env.PEDIDOS_EN_MI_NUMERO !== 'si') {
   // Si los pedidos del Mercado siguen yendo a un número personal, el agente nunca los ve.
-  const hay = spawnSync('vercel env ls production', { shell: true, encoding: 'utf8' });
+  const hay = vercel('env ls production');
   if (/PEDIDOS_WHATSAPP/.test(hay.stdout || '')) {
     console.log('\nPedidos del Mercado');
     console.log('  Hoy los pedidos del Mercado llegan a un número personal (PEDIDOS_WHATSAPP).');
     const r = await preguntar('  ¿Quieres que lleguen al agente de SelIA? [S/n]: ');
     if (!/^n/i.test(r)) {
-      const q = spawnSync('vercel env rm PEDIDOS_WHATSAPP production --yes', { shell: true, encoding: 'utf8' });
+      const q = vercel('env rm PEDIDOS_WHATSAPP production --yes');
       q.status === 0 ? bien('Los pedidos irán al ' + elegido.display_phone_number + '.') : ojo('No pude quitar PEDIDOS_WHATSAPP. Quítalo a mano en Vercel → Settings → Environment Variables.');
     } else { anotar('PEDIDOS_EN_MI_NUMERO', 'si'); bien('Se quedan en tu número.'); }
   }
@@ -170,7 +174,7 @@ if (pide('desplegar')) {
   console.log('\nPublicar');
   console.log('  Vuelvo a publicar el sitio para que use las claves (1 o 2 minutos)…');
   // redeploy reconstruye lo que ya está publicado: no sube los archivos de esta carpeta ni .env.local.
-  const r = spawnSync('vercel redeploy ' + SITIO.replace(/^https?:\/\//, '') + ' --target production', { shell: true, encoding: 'utf8' });
+  const r = vercel('redeploy ' + SITIO.replace(/^https?:\/\//, '') + ' --target production');
   if (r.status !== 0) alto('Vercel no pudo volver a publicar. Haz «git push» o «vercel --prod» y luego corre esto con --activar --reemplazar.\n' + String(r.stderr || '').trim().split('\n').slice(-3).join('\n'));
   let listo = false;
   for (let i = 0; i < 24 && !listo; i += 1) {

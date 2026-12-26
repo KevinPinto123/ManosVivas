@@ -37,7 +37,7 @@ La base de datos (Upstash Redis) ya está conectada al proyecto en Vercel.
 ```bash
 node herramientas/conectar.mjs                          # revisa las claves y muestra la cuenta y el número
 node herramientas/conectar.mjs --vercel                 # sube las claves a Vercel
-vercel redeploy selia-amazonia.vercel.app --target production   # publica con las claves
+vercel redeploy selia-amazonia.vercel.app --target production --scope kevin-pinto-s-projects   # publica con las claves
 node herramientas/conectar.mjs --activar --reemplazar   # Meta manda los mensajes a SelIA
 ```
 
