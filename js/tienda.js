@@ -15,6 +15,8 @@
   'use strict';
 
   const C = MV.catalogo;
+  const H = MV.historia;
+  const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pagina = document.body.dataset.pagina;
   const $ = (s, r) => (r || document).querySelector(s);
 
@@ -239,6 +241,35 @@
     }
   }
 
+  /* --- etiqueta con QR, en pequeño (el QR es real y abre la historia) ---------- */
+  function miniEtiqueta(p, tag) {
+    const h = p.h || {};
+    return el(tag || 'a', { class: 'etq', 'data-plantilla': h.plantilla || 'selva', href: tag ? null : p.enlace, 'aria-label': tag ? null : 'Historia de ' + p.nombre },
+      el('span', { class: 'etq__ojal', 'aria-hidden': 'true' }),
+      foto(p, 'etq__foto'),
+      el('i', { class: 'etq__adorno', 'aria-hidden': 'true' }),
+      el('span', { class: 'etq__in' },
+        el('b', {}, p.nombre),
+        el('span', {}, 'De las manos de ' + p.autora),
+        el('span', { class: 'etq__qr', svg: H.qrSvg(p.enlace, 'QR de ' + p.nombre) }),
+        el('small', {}, 'Escanea y conoce su historia')));
+  }
+
+  /** Las secciones aparecen al llegar a ellas. Sin JavaScript se ven igual. */
+  function revelar() {
+    if (quieto || !('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('visto'); obs.unobserve(e.target);
+      if (e.target.id === 'agente') conversar();
+    }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.seccion:not([hidden]), .historia-banda, .agente, .garantias').forEach((x) => { x.classList.add('revela'); obs.observe(x); });
+  }
+  /** Los mensajes del ejemplo de WhatsApp llegan uno por uno. */
+  function conversar() {
+    Array.from(document.querySelectorAll('#chat li')).forEach((m, i) => { m.classList.add('espera'); setTimeout(() => m.classList.remove('espera'), 300 + i * 850); });
+  }
+
   /* --- portada: explorar, categorías, artesanas ------------------------------ */
   const filtro = { q: '', cat: '', orden: 'destacadas' };
   function explorar(desplazar) {
@@ -304,6 +335,29 @@
     $('#limpiar').addEventListener('click', limpiar);
 
     $('#lista-artesanas').replaceChildren(...C.artesanas.map(tarjetaArtesana));
+
+    const pueblos = new Set(C.artesanas.map((a) => a.pueblo)).size;
+    $('#cifras').replaceChildren(
+      el('li', {}, el('b', {}, String(C.artesanas.length)), 'artesanas'),
+      el('li', {}, el('b', {}, String(C.piezas.length)), 'piezas'),
+      el('li', {}, el('b', {}, String(pueblos)), pueblos === 1 ? 'pueblo amazónico' : 'pueblos amazónicos'));
+
+    const estrella = C.pieza('p1') || C.piezas[0];
+    const be = $('#banner-etq');
+    be.href = estrella.enlace;
+    be.prepend(miniEtiqueta(estrella, 'span'));
+    $('#ver-historia').href = estrella.enlace;
+
+    // Un ejemplo de cada diseño, con piezas que lo usan.
+    const usadas = new Set();
+    const abanico = H.ORDEN_PLANTILLAS.map((k) => C.piezas.find((p) => p.h && p.h.plantilla === k && !usadas.has(p.id))).filter(Boolean);
+    abanico.forEach((p) => usadas.add(p.id));
+    $('#abanico').replaceChildren(...abanico.map((p) => el('li', {}, miniEtiqueta(p), el('span', { class: 'abanico__t' }, H.PLANTILLAS[p.h.plantilla].t))));
+
+    const escribir = $('#escribir-selia');
+    if (C.numero) { escribir.href = 'https://wa.me/' + C.numero + '?text=' + encodeURIComponent(escribir.dataset.texto); escribir.target = '_blank'; escribir.rel = 'noopener'; } else escribir.textContent = 'Ver cómo funciona';
+    $('#chat-qr').innerHTML = H.qrSvg(estrella.enlace, '');
+    revelar();
     $('#nota-muestra').hidden = false;
     explorar(false);
     seccionesPersonales();
@@ -361,10 +415,31 @@
             el('li', {}, el('b', {}, 'Acuerdan pago y envío'), el('span', {}, 'directamente: Yape, Plin, transferencia o en persona.'))))),
     );
 
+    raiz.append(seccionEtiqueta(p));
+
     const mas = (a ? C.deArtesana(a.id) : []).filter((x) => x.id !== p.id);
     if (mas.length) raiz.append(el('section', { class: 'tira' }, el('div', { class: 'tira__cab' }, el('h2', {}, `Más de ${corto}`), el('a', { href: 'artesana.html?id=' + a.id }, 'Ver su perfil')), rejilla(mas.slice(0, 4), 'rejilla--fila')));
     const parecidas = C.buscar('', p.categoria).filter((x) => x.id !== p.id && x.artesanaId !== p.artesanaId);
     if (parecidas.length) raiz.append(el('section', { class: 'tira' }, el('div', { class: 'tira__cab' }, el('h2', {}, `Más ${p.categoria.toLowerCase()}`), el('a', { href: 'index.html?cat=' + encodeURIComponent(p.categoria) + '#explorar' }, 'Ver todas')), rejilla(parecidas.slice(0, 4), 'rejilla--fila')));
+  }
+
+  /** La etiqueta imprimible de la pieza: la misma que va colgada en ella. */
+  function seccionEtiqueta(p) {
+    const aviso = el('p', { class: 'etiqueta-real__aviso', role: 'status' });
+    const fotoEtq = p.muestra ? p.img : p.foto;
+    const bajar = el('button', { class: 'btn btn--linea', type: 'button', onclick: async () => {
+      bajar.disabled = true; aviso.textContent = 'Preparando la etiqueta…';
+      try { await H.descargar(p.h, p.enlace, fotoEtq); aviso.textContent = 'Lista. Imprímela a 6 × 10 cm.'; } catch (e) { aviso.textContent = 'No se pudo crear la etiqueta. Inténtalo otra vez.'; }
+      bajar.disabled = false;
+    } }, 'Descargar la etiqueta');
+    return el('section', { class: 'etiqueta-real' },
+      el('div', { class: 'etiqueta-real__img' }, miniEtiqueta(p)),
+      el('div', {},
+        el('p', { class: 'ficha__cat' }, 'Trazabilidad'),
+        el('h2', {}, 'Esta es su etiqueta.'),
+        el('p', {}, `Va colgada en la pieza. Escanea el QR con la cámara de tu celular: abre la historia que contó ${String(p.autora).split(' ')[0]}, con su comunidad, el material y las horas de trabajo.`),
+        el('div', { class: 'acciones' }, el('a', { class: 'btn btn--selva', href: p.enlace }, 'Abrir la historia'), bajar),
+        aviso));
   }
 
   /* --- perfil de una artesana ------------------------------------------------ */

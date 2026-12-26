@@ -80,6 +80,7 @@
     const corto = d.demo ? d.a.corto : h.autora.split(' ')[0];
     const titulo = h.nombre + ', de las manos de ' + h.autora;
     document.title = titulo + ' · SelIA';
+    document.body.dataset.plantilla = h.plantilla || 'selva';
 
     const datos = [
       h.horas ? `<li><b>${h.horas} h</b>de trabajo</li>` : '',

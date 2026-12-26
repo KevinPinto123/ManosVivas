@@ -11,6 +11,7 @@
   let paso = 1;
   let foto = null;
   let tipo = 'collar';
+  let plantilla = 'selva';
   let idActual = null;
   let nombreTocado = false;
 
@@ -96,7 +97,7 @@
   function actual() {
     return H.normalizar({
       tipo, nombre: $('nombre').value, autora: $('autora').value, comunidad: $('comunidad').value,
-      historia: $('historia').value, materiales: $('materiales').value, horas: $('horas').value, precio: $('precio').value,
+      historia: $('historia').value, materiales: $('materiales').value, horas: $('horas').value, precio: $('precio').value, plantilla,
     });
   }
   function pintar() {
@@ -105,7 +106,38 @@
     $('m-nombre').textContent = h.nombre || 'Tu pieza';
     $('m-autora').textContent = h.autora ? 'De las manos de ' + h.autora + (h.comunidad ? ' · ' + h.comunidad : '') : 'De tus manos';
     $('m-qr').innerHTML = H.qrSvg(H.enlaceHistoria(h));
+    $('tarjeta').dataset.plantilla = plantilla;
+    if (paso === FINAL) { // el diseño cambia el enlace: los botones lo siguen
+      $('whatsapp').href = H.enlaceWhatsApp(h, H.enlaceHistoria(h));
+      $('ver').href = 'pieza.html#h=' + H.codificar(h);
+    }
   }
+
+  /* --- plantillas -------------------------------------------------------------------- */
+  $('plantillas').innerHTML = H.ORDEN_PLANTILLAS.map((k) => {
+    const P = H.PLANTILLAS[k];
+    return `<label class="plantilla"><input type="radio" name="plantilla" value="${k}" ${k === plantilla ? 'checked' : ''}><i style="--a:${P.acento};--b:${P.tinta};--c:${P.fondo}"></i><span>${P.t}</span></label>`;
+  }).join('');
+  $('plantillas').addEventListener('change', (e) => {
+    plantilla = e.target.value;
+    pintar();
+    if (paso === FINAL && idActual) H.guardarHistoria({ id: idActual, h: actual(), foto, ts: new Date().toISOString() });
+    if (paso === FINAL) pintarMias();
+  });
+
+  /* --- ejemplo: llena todo y muestra el resultado --------------------------------------- */
+  $('ejemplo').addEventListener('click', () => {
+    tipo = 'collar'; plantilla = 'huayruro'; nombreTocado = true;
+    document.querySelector('input[name="tipo"][value="collar"]').checked = true;
+    document.querySelector('input[name="plantilla"][value="huayruro"]').checked = true;
+    Object.entries({
+      autora: 'Rosa Chamik', comunidad: 'Urakusa', nombre: 'Collar de huayruro',
+      historia: 'Salgo con mis hijas después de las lluvias a recoger el huayruro que ya cayó. Lo perforo una por una y lo ensarto con hilo encerado.',
+      materiales: 'Semillas de huayruro y achira', horas: '2', precio: '45',
+    }).forEach(([k, v]) => { $(k).value = v; });
+    contar(); terminar();
+    $('nota-fin').textContent = 'Este es un ejemplo. Cambia el diseño aquí al lado, ábrelo o escanéalo con tu celular. Para el tuyo, toca «Crear otra pieza».';
+  });
   $('forma').addEventListener('input', () => { contar(); pintar(); });
 
   /* --- navegación --------------------------------------------------------------------- */

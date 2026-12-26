@@ -66,7 +66,11 @@ try {
         <a class="btn btn--matcha" href="#explorar">Explorar piezas</a>
         <a class="btn btn--claro" href="#como">Cómo comprar</a>
       </div>
+      <ul class="cifras" id="cifras" aria-label="SelIA en cifras"></ul>
     </div>
+    <a class="banner__etq" id="banner-etq" aria-label="Ver la historia del collar de huayruro">
+      <span class="banner__escanea">Escanéame con tu celular</span>
+    </a>
   </section>
 
   <ul class="garantias" aria-label="Por qué comprar en SelIA">
@@ -106,6 +110,17 @@ try {
     <p class="nota-muestra" id="nota-muestra" hidden>Catálogo de muestra: estas artesanas y piezas son de ejemplo mientras se suman las primeras socias. Las piezas que las artesanas publiquen por WhatsApp aparecen primero.</p>
   </section>
 
+  <section class="historia-banda" id="historias" aria-labelledby="t-his">
+    <div class="historia-banda__txt">
+      <p class="pre">Trazabilidad con QR</p>
+      <h2 id="t-his">Cada pieza trae su historia.</h2>
+      <p>Una etiqueta con QR acompaña cada pieza. Quien la escanea conoce a la artesana, su comunidad, el material y cuántas horas le tomó. Elige entre cuatro diseños.</p>
+      <ol class="mini-pasos"><li><b>Foto</b> de la pieza</li><li><b>Historia</b> escrita o dictada</li><li><b>QR</b> listo para imprimir</li></ol>
+      <div class="acciones"><a class="btn btn--matcha" href="crear.html">Crear el QR de una pieza</a><a class="btn btn--claro" id="ver-historia" href="pieza.html?p=p1">Ver una historia</a></div>
+    </div>
+    <ul class="abanico" id="abanico" aria-label="Diseños de etiqueta"></ul>
+  </section>
+
   <section class="seccion" id="artesanas" aria-labelledby="t-art">
     <div class="seccion__cab"><h2 id="t-art">Conoce a las artesanas</h2><p>Cada una tiene su perfil con todas sus piezas.</p></div>
     <ul class="artesanas" id="lista-artesanas"></ul>
@@ -126,12 +141,29 @@ try {
     <div id="vistos-lista"></div>
   </section>
 
-  <section class="vende" aria-labelledby="t-vende">
-    <img src="img/web/manos.webp" alt="Manos tejiendo fibra en un telar" loading="lazy">
-    <div>
-      <h2 id="t-vende">¿Haces artesanía?</h2>
-      <p>Publica tus piezas desde WhatsApp: mandas una foto, cuentas su historia y SelIA arma su ficha y su QR. También te ayuda a llevar tus ventas y gastos.</p>
-      <div class="acciones"><a class="btn btn--matcha" href="proyecto.html">Cómo funciona para artesanas</a><a class="btn btn--claro" href="crear.html">Crear el QR de una pieza</a></div>
+  <section class="agente" id="agente" aria-labelledby="t-agente">
+    <div class="agente__txt">
+      <p class="pre">Para artesanas</p>
+      <h2 id="t-agente">Tu negocio, en el WhatsApp que ya usas.</h2>
+      <ul class="agente__lista">
+        <li><b>Agente Negocio</b><span>Escribe o manda un audio: «vendí 2 collares por 80». SelIA anota ventas y gastos y te dice cuánto ganaste.</span></li>
+        <li><b>Agente Marca</b><span>Manda la foto de tu pieza y cuéntale su historia. SelIA arma su ficha, la publica aquí y te devuelve su QR.</span></li>
+        <li><b>Pedidos</b><span>Cuando alguien quiere tu pieza, SelIA te avisa y les pasa los números para que se pongan de acuerdo.</span></li>
+      </ul>
+      <div class="acciones"><a class="btn btn--matcha" id="escribir-selia" href="demo.html" data-texto="Hola SelIA, quiero vender mis piezas">Escribir a SelIA</a><a class="btn btn--claro" href="demo.html">Probar la demo</a></div>
+      <p class="agente__nota">Sin apps ni contraseñas. Funciona con texto, audio y fotos.</p>
+    </div>
+    <div class="telefono" aria-label="Ejemplo de conversación con SelIA">
+      <div class="telefono__cab"><img src="img/Logo_vector.svg" alt="" width="30" height="32"><span><b>SelIA</b><small>en línea</small></span></div>
+      <ol class="chat" id="chat">
+        <li class="yo">Vendí 2 collares por 80 soles</li>
+        <li class="ella">Anoté tu venta: <b>2 collares</b> por <b>S/80</b>. Hoy llevas S/80 en ventas.</li>
+        <li class="yo">Gasté 12 en hilo</li>
+        <li class="ella">Anoté <b>hilo</b> por <b>S/12</b>. Hoy te quedan <b>S/68</b>.</li>
+        <li class="yo foto"><img src="img/web/t/canasta.webp" alt="Foto de una canasta" loading="lazy">Pieza nueva</li>
+        <li class="ella">Ya tengo la foto. ¿Cómo se llama y qué historia tiene?</li>
+        <li class="ella qr"><span id="chat-qr"></span>Ya está publicada en el Mercado. Este es su QR.</li>
+      </ol>
     </div>
   </section>
 </main>

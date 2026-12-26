@@ -13,7 +13,7 @@ const plano = (x) => JSON.parse(JSON.stringify(x));
 const base = { tipo: 'canasta', nombre: 'Canasta de tamshi', autora: 'Esther', comunidad: 'Puerto Galilea', historia: 'Aprendí de mi mamá. ¿La luna? ¡Menguante!', materiales: 'Tamshi', horas: 6.5, precio: 95 };
 
 test('ida y vuelta conserva la historia', () => {
-  assert.deepEqual(plano(H.decodificar(H.codificar(base))), base);
+  assert.deepEqual(plano(H.decodificar(H.codificar(base))), { ...base, plantilla: 'selva' });
 });
 test('acepta emoji, saltos de línea y letras de otros alfabetos', () => {
   const h = { ...base, historia: 'Línea 1\nLínea 2 🌿 ñandú ʉ 手 "comillas" <b>' };
@@ -34,6 +34,12 @@ test('un tipo desconocido no rompe la página', () => {
 });
 test('formato congelado: una etiqueta ya impresa debe seguir abriendo', () => {
   assert.equal(H.codificar({ tipo: 'collar', nombre: 'Collar', autora: 'Rosa' }), '1.1CTQ60WB6O70MDPF08');
+});
+test('la plantilla viaja en el QR y los QR de antes abren con la de siempre', () => {
+  for (const p of H.ORDEN_PLANTILLAS) assert.equal(H.decodificar(H.codificar({ ...base, plantilla: p })).plantilla, p);
+  assert.equal(H.decodificar('1.1CTQ60WB6O70MDPF08').plantilla, 'selva');
+  assert.equal(H.codificar({ ...base, plantilla: 'selva' }), H.codificar(base));
+  assert.equal(H.normalizar({ ...base, plantilla: 'constructor' }).plantilla, 'selva');
 });
 test('las piezas de demostración usan el enlace corto', () => {
   const s = ctx.MV.crearSemilla();

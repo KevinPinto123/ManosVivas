@@ -42,6 +42,7 @@ try {
       </label>
       <input class="solo-lectura" type="file" id="foto" accept="image/*">
       <p class="error" id="error-foto" role="alert"></p>
+      <button type="button" class="ejemplo" id="ejemplo"><b>¿Primera vez?</b> Prueba con un ejemplo y mira cómo queda</button>
     </section>
 
     <section class="paso" data-paso="2" hidden>
@@ -92,12 +93,17 @@ try {
     <div class="tarjeta" id="tarjeta">
       <span class="tarjeta__ojal" aria-hidden="true"></span>
       <img id="m-img" src="img/web/manos.webp" alt="">
+      <i class="tarjeta__adorno" aria-hidden="true"></i>
       <div class="tarjeta__in">
         <b id="m-nombre"></b><span id="m-autora"></span>
         <div id="m-qr"></div>
         <small>Escanea y conoce su historia</small>
       </div>
     </div>
+    <fieldset class="plantillas">
+      <legend>Elige el diseño</legend>
+      <div id="plantillas"></div>
+    </fieldset>
   </aside>
 </main>
 

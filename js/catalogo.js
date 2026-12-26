@@ -69,6 +69,7 @@ window.MV = window.MV || {};
       img: H.ruta(p.img), mini: 'img/web/t/' + p.img + '.webp', imgClave: p.img,
       artesanaId: a.id, autora: a.nombre, comunidad: a.comunidad,
       enlace: extra ? H.enlaceHistoria(H.deProducto(p, a)) : H.enlaceProducto(p, a),
+      h: H.deProducto(p, a),
     };
   }
 
@@ -86,7 +87,7 @@ window.MV = window.MV || {};
       materiales: h.materiales ? [h.materiales] : [], descripcion: '', historia: h.historia,
       img: foto || H.ruta(t.img), mini: foto || H.ruta(t.img), respaldo: H.ruta(t.img), imgClave: t.img,
       artesanaId: null, autora: h.autora, comunidad: h.comunidad,
-      enlace: H.enlaceGuardada(x.id, h),
+      enlace: H.enlaceGuardada(x.id, h), h, foto,
     };
   }
 

@@ -29,6 +29,18 @@ window.MV = window.MV || {};
     Collares: 'collar', 'Pulseras y aretes': 'aretes', Tejidos: 'tejido', 'Cestería': 'canasta', 'Cerámica': 'ceramica',
   };
 
+  /* Plantillas: el diseño de la historia y de la etiqueta. Viajan dentro del QR.
+   * El orden queda impreso en las etiquetas: solo agregar al final. */
+  const PLANTILLAS = {
+    selva: { t: 'Selva', noche: '11, 31, 16', acento: '#90AD2E', fondo: '#F4F7EC', tinta: '#123F1B', sub: '#2F4D35', qr: '#0B2A12', papel: '#E8EDD6', papel2: '#D6E2C2', linea: '#A9C293' },
+    huayruro: { t: 'Huayruro', noche: '38, 11, 8', acento: '#F2735A', fondo: '#FBF3EA', tinta: '#2A0F0A', sub: '#6A2E22', qr: '#1F0A07', papel: '#F6E9DD', papel2: '#EED6C4', linea: '#D9AE97' },
+    rio: { t: 'Río', noche: '6, 27, 38', acento: '#6CCFD2', fondo: '#EEF5F4', tinta: '#0B2733', sub: '#24505C', qr: '#06202B', papel: '#E2EEEE', papel2: '#CBE0E1', linea: '#9DC3C6' },
+    tierra: { t: 'Tierra', noche: '40, 22, 10', acento: '#E3A04F', fondo: '#F7EEE3', tinta: '#3A2212', sub: '#6B4128', qr: '#2A170B', papel: '#F1E4D4', papel2: '#E6D2BA', linea: '#CFAE88' },
+  };
+  const ORDEN_PLANTILLAS = ['selva', 'huayruro', 'rio', 'tierra'];
+  // Las piezas de la demo estrenan una plantilla según lo que son.
+  const PLANTILLA_DE_TIPO = { collar: 'huayruro', aretes: 'huayruro', tejido: 'rio', bolso: 'selva', canasta: 'tierra', ceramica: 'tierra', otro: 'selva' };
+
   const ruta = (img) => 'img/web/' + img + '.webp';
   // Fotos con encuadre horizontal y vertical, para verlas a pantalla completa sin estirarlas.
   const ESCENAS = { canasta: 1, cantaro: 1, bolso: 1, cuenco: 1, collar: 1, semillas: 1, 'telar-v': 0 };
@@ -120,6 +132,7 @@ window.MV = window.MV || {};
       comunidad: corta(h.comunidad, MAX.comunidad), historia: corta(h.historia, MAX.historia),
       materiales: corta(h.materiales, MAX.materiales),
       horas: numero(h.horas, 2000), precio: numero(h.precio, 100000),
+      plantilla: Object.prototype.hasOwnProperty.call(PLANTILLAS, h.plantilla) ? h.plantilla : 'selva',
     };
   }
 
@@ -127,7 +140,9 @@ window.MV = window.MV || {};
 
   function codificar(h) {
     const n = normalizar(h);
-    const campos = [CLAVES.indexOf(n.tipo), n.nombre, n.autora, n.comunidad, n.historia, n.materiales, n.horas || '', n.precio || ''];
+    // La plantilla va al final y solo si no es la de siempre: los QR de antes no cambian.
+    const p = ORDEN_PLANTILLAS.indexOf(n.plantilla);
+    const campos = [CLAVES.indexOf(n.tipo), n.nombre, n.autora, n.comunidad, n.historia, n.materiales, n.horas || '', n.precio || '', p > 0 ? p : ''];
     return '1.' + comprimir(campos.join(FIN).replace(/\u001f+$/, ''));
   }
 
@@ -137,7 +152,7 @@ window.MV = window.MV || {};
       const m = /^1\.([0-9A-Za-z]{1,2000})$/.exec(t || '');
       if (!m) return null;
       const a = descomprimir(m[1]).split(FIN);
-      const h = normalizar({ tipo: CLAVES[a[0]], nombre: a[1], autora: a[2], comunidad: a[3], historia: a[4], materiales: a[5], horas: a[6], precio: a[7] });
+      const h = normalizar({ tipo: CLAVES[a[0]], nombre: a[1], autora: a[2], comunidad: a[3], historia: a[4], materiales: a[5], horas: a[6], precio: a[7], plantilla: ORDEN_PLANTILLAS[a[8]] });
       return h.nombre && h.autora ? h : null;
     } catch (e) { return null; }
   }
@@ -153,6 +168,7 @@ window.MV = window.MV || {};
       tipo: p.tipo || CATEGORIA_A_TIPO[p.categoria] || 'otro',
       nombre: p.nombre, autora: a.nombre, comunidad: a.comunidad, historia: p.historia,
       materiales: (p.materiales || []).join(', '), horas: p.horas, precio: p.precio,
+      plantilla: p.plantilla || PLANTILLA_DE_TIPO[p.tipo || CATEGORIA_A_TIPO[p.categoria]] || 'selva',
     };
   }
   function enlaceProducto(p, a) {
@@ -226,6 +242,31 @@ window.MV = window.MV || {};
     return salida;
   }
 
+  /** Franja bajo la foto, con el motivo de cada plantilla. */
+  function adorno(c, plantilla, y, W, P) {
+    const alto = 44;
+    c.save();
+    c.fillStyle = P.tinta; c.fillRect(0, y, W, alto);
+    if (plantilla === 'huayruro') { // semillas rojas y negras
+      for (let x = 30, i = 0; x < W; x += 60, i += 1) {
+        c.beginPath(); c.ellipse(x, y + alto / 2, 17, 13, 0, 0, 7); c.fillStyle = i % 2 ? '#141010' : '#C62B1E'; c.fill();
+        if (!(i % 2)) { c.beginPath(); c.arc(x - 9, y + alto / 2, 5, 0, 7); c.fillStyle = '#141010'; c.fill(); }
+      }
+    } else if (plantilla === 'rio') { // dos ondas
+      c.strokeStyle = P.acento; c.lineWidth = 6;
+      [14, 30].forEach((dy) => { c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, y + dy + Math.sin(x / 34 + dy) * 5); c.stroke(); });
+    } else if (plantilla === 'tierra') { // dientes de la cerámica
+      c.fillStyle = P.acento;
+      for (let x = 0; x < W; x += 56) { c.beginPath(); c.moveTo(x, y + alto - 6); c.lineTo(x + 28, y + 8); c.lineTo(x + 56, y + alto - 6); c.closePath(); c.fill(); }
+    } else { // rombos del tejido
+      for (let x = 0, i = 0; x < W + 40; x += 48, i += 1) {
+        c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x + 18, y + alto / 2); c.lineTo(x, y + alto - 6); c.lineTo(x - 18, y + alto / 2); c.closePath();
+        c.fillStyle = i % 2 ? P.fondo : P.acento; c.fill();
+      }
+    }
+    c.restore();
+  }
+
   /** Etiqueta de 60 × 100 mm a 508 ppp. Devuelve un canvas. */
   async function etiqueta(h, enlace, foto) {
     const W = 1200, H = 2000;
@@ -238,17 +279,19 @@ window.MV = window.MV || {};
     const [img, logo] = await Promise.all([
       cargar(foto || ruta(TIPOS[h.tipo].img)), cargar('img/Logo_vector.svg').catch(() => null),
     ]);
-    c.fillStyle = '#F4F7EC'; c.fillRect(0, 0, W, H);
+    const P = PLANTILLAS[h.plantilla] || PLANTILLAS.selva;
+    c.fillStyle = P.fondo; c.fillRect(0, 0, W, H);
     cubrir(c, img, 0, 0, W, 640);
+    adorno(c, h.plantilla, 640, W, P);
     // ojal por donde pasa el hilo
-    c.beginPath(); c.arc(W / 2, 92, 46, 0, 7); c.fillStyle = '#F4F7EC'; c.fill();
-    c.beginPath(); c.arc(W / 2, 92, 24, 0, 7); c.fillStyle = '#123F1B'; c.fill();
+    c.beginPath(); c.arc(W / 2, 92, 46, 0, 7); c.fillStyle = P.fondo; c.fill();
+    c.beginPath(); c.arc(W / 2, 92, 24, 0, 7); c.fillStyle = P.tinta; c.fill();
 
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#123F1B';
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = P.tinta;
     c.font = '700 84px "Bricolage Grotesque", "Segoe UI", sans-serif';
-    let y = 752;
+    let y = 776;
     lineas(c, h.nombre, W - 130, 2).forEach((l) => { c.fillText(l, W / 2, y); y += 88; });
-    c.font = '500 44px Inter, "Segoe UI", sans-serif'; c.fillStyle = '#2F4D35';
+    c.font = '500 44px Inter, "Segoe UI", sans-serif'; c.fillStyle = P.sub;
     lineas(c, 'De las manos de ' + h.autora + (h.comunidad ? ' · ' + h.comunidad : ''), W - 150, 2).forEach((l) => { c.fillText(l, W / 2, y); y += 56; });
 
     const m = matriz(enlace);
@@ -258,10 +301,10 @@ window.MV = window.MV || {};
     const ox = Math.round((W - lado) / 2);
     const oy = Math.round(Math.max(y - 20, (y - 30 + H - 110 - lado) / 2));
     c.fillStyle = '#fff'; c.fillRect(ox, oy, lado, lado);
-    c.fillStyle = '#0B2A12';
+    c.fillStyle = P.qr;
     m.forEach((f, j) => f.forEach((v, i) => { if (v) c.fillRect(ox + (i + 4) * mod, oy + (j + 4) * mod, mod, mod); }));
 
-    c.fillStyle = '#123F1B'; c.font = '600 42px Inter, "Segoe UI", sans-serif';
+    c.fillStyle = P.tinta; c.font = '600 42px Inter, "Segoe UI", sans-serif';
     c.textAlign = 'left';
     const pie = 'Escanea y conoce su historia';
     const an = c.measureText(pie).width + (logo ? 76 : 0);
@@ -342,7 +385,7 @@ window.MV = window.MV || {};
   }
 
   MV.historia = {
-    TIPOS, MAX, ruta, escena, base, normalizar, codificar, decodificar, enlaceHistoria, enlaceGuardada, enlaceProducto, deProducto,
+    TIPOS, MAX, PLANTILLAS, ORDEN_PLANTILLAS, ruta, escena, base, normalizar, codificar, decodificar, enlaceHistoria, enlaceGuardada, enlaceProducto, deProducto,
     matriz, qrSvg, etiqueta, descargar, imprimir, reducirFoto, enlaceWhatsApp,
     misHistorias, guardarHistoria, borrarHistoria,
   };
