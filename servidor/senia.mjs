@@ -59,6 +59,13 @@ export function leerCompra(frase, U) {
   return { que: recorta(que, 60), cantidad, monto };
 }
 
+/** «crear un QR», «pieza nueva», «quiero subir un producto»: empezar una pieza. */
+export function crearPieza(texto) {
+  const t = String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return /\b(crear|crea|hacer|haz|nueva|nuevo|agregar|registrar|subir)\b.*\b(pieza|qr|producto|etiqueta)\b/.test(t)
+    || /\b(pieza|producto|qr|etiqueta) nuev[oa]\b/.test(t);
+}
+
 /** srv: { db, bajar, transcribir (o null), avisar(uid, respuesta, datosPlantilla?) } */
 export async function atender(p, e, srv) {
   const { db } = srv;
@@ -149,6 +156,12 @@ export async function atender(p, e, srv) {
       d.nombre = n;
       return [{ ...comunidad, texto: `Mucho gusto, ${corto(n)}. ${comunidad.texto}` }];
     }
+    // Si en vez de la comunidad cuenta una venta o manda una foto, eso no se pierde.
+    if (x.tipo === 'imagen' || (texto && (crearPieza(texto) || /^(venta|gasto|marca|qr|pedidos|menu)$/.test(U.intencion(texto).id)))) {
+      p.nombre = d.nombre; p.paso = null;
+      const antes = d.luego ? await principal(d.luego) : [];
+      return [{ texto: `Listo, ${corto(p.nombre)}. Tu comunidad me la puedes decir cuando quieras: *soy de Nazareth*.` }].concat(antes, await principal(x));
+    }
     if (texto) p.comunidad = recorta(texto.replace(/^\s*(?:soy\s+)?de\s+/i, '').replace(/[.!]+$/, ''), H.MAX.comunidad);
     else if (!(x.tipo === 'boton' && x.id === 'sin-comunidad')) return [comunidad];
     p.nombre = d.nombre; p.paso = null;
@@ -159,6 +172,10 @@ export async function atender(p, e, srv) {
   /* --- texto libre --- */
   async function libre(texto) {
     if (esCoordinadora && U.limpiar(texto) === 'pendientes') return revisar();
+    const lugar = /^\s*(?:mi comunidad es|soy de(?: la comunidad(?: de)?)?)\s+(.+)$/iu.exec(texto);
+    if (lugar) { p.comunidad = recorta(lugar[1].replace(/[.!]+$/, ''), H.MAX.comunidad); return [{ texto: `Anoté tu comunidad: *${p.comunidad}*. Saldrá en las piezas que publiques desde ahora.` }]; }
+    if (crearPieza(texto)) return boton('pieza');
+    if (/^(?:mis|ver mis|ver) piezas$|^piezas$/.test(U.limpiar(texto).replace(/[.!¡¿?]/g, ''))) return boton('piezas');
     const { id, numero } = U.intencion(texto);
     const mapa = { resumen: 'resumen', qr: 'piezas', marca: 'pieza', mercado: 'mercado', pedidos: 'pedidos', avance: 'pedidos', humano: 'ayuda' };
     if (id === 'menu-numero') return boton(MENU.lista[numero - 1].id);
@@ -268,9 +285,19 @@ export async function atender(p, e, srv) {
   }
 
   /* --- cuentas --- */
+  /** Monto sin «soles» ni «por»: «gasté 12 en hilo», «compré hilo 25». */
+  function montoSuelto(resto, gastoPrimero) {
+    const s = resto.trim().replace(/[.!]+$/, '');
+    let m = gastoPrimero && /^(?:s\/\s*)?([\p{L}\d.,]+)\s+(?:soles?\s+)?(?:en|de|por|para)\s+(.+)$/iu.exec(s);
+    if (m && U.numeroDe(U.limpiar(m[1])) > 0) return { ...leerCompra(m[2], U), monto: U.numeroDe(U.limpiar(m[1])) };
+    m = /^(.*\p{L}.*?)\s+(?:s\/\s*)?(\d+(?:[.,]\d+)?)$/u.exec(s);
+    if (m) return { ...leerCompra(m[1], U), monto: U.numeroDe(m[2]) };
+    return null;
+  }
   function venta(texto, montoPrevio) {
     const m = /(?:vend[ií](?:mos)?|me compraron|se llevaron|venta(?:\s+de)?)(?![\p{L}])\s*(.*)$/isu.exec(texto);
-    const v = leerCompra(m ? m[1] : texto, U);
+    let v = leerCompra(m ? m[1] : texto, U);
+    if (v.monto == null) v = montoSuelto(m ? m[1] : texto, false) || v;
     const monto = v.monto ?? montoPrevio ?? null;
     if (!v.que) { p.paso = { id: 'venta-que', datos: { monto } }; return [{ texto: '¿Qué vendiste y cuántas piezas? Por ejemplo: *2 collares*.' }]; }
     if (monto == null) { p.paso = { id: 'venta-monto', datos: { que: v.que, cantidad: v.cantidad } }; return [{ texto: `¿Por cuánto vendiste ${v.cantidad} ${v.que} en total?` }]; }
@@ -289,7 +316,9 @@ export async function atender(p, e, srv) {
   }
   function gasto(texto) {
     const m = /(?:compr[eé]|compramos|gast[eé]|gasto(?:\s+de)?|pagu[eé]|invert[ií]|cost[oó])(?![\p{L}])\s*(.*)$/isu.exec(texto);
-    const g = leerCompra(m ? m[1] : texto, U);
+    let g = leerCompra(m ? m[1] : texto, U);
+    // Con «gasté», «pagué» o «invertí» el primer número es lo que pagó, no cuántas cosas.
+    if (g.monto == null) g = montoSuelto(m ? m[1] : texto, !m || !/^compr/i.test(m[0])) || g;
     const que = g.que ? (g.cantidad > 1 ? g.cantidad + ' ' : '') + g.que : 'gasto';
     if (g.monto == null) { p.paso = { id: 'gasto-monto', datos: { que } }; return [{ texto: '¿Cuánto pagaste? Dime solo el número.' }]; }
     return anotarGasto(que, g.monto);

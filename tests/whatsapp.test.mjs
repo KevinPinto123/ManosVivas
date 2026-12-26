@@ -144,6 +144,38 @@ test('lo primero que cuenta no se pierde por el registro', async () => {
   assert.match(texto((await toca(R, 'sin-comunidad')).at(-1)), /3 canastas/);
 });
 
+test('si cuando le preguntan la comunidad cuenta una venta, se anota igual', async () => {
+  limpio(); const R = '51911111111';
+  await di(R, 'hola'); await di(R, 'Rosa');
+  const r = await di(R, 'vendí un collar en 45 soles');
+  assert.match(texto(r[0]), /Listo, Rosa/);
+  assert.match(texto(r[1]), /\*1 collar\* por \*S\/45\*/);
+  assert.match(texto((await di(R, 'soy de Nazareth'))[0]), /\*Nazareth\*/);
+  assert.match(texto((await di(R, 'cuentas'))[0]), /Ventas: S\/45/);
+  limpio(); await di(R, 'hola'); await di(R, 'Ana');
+  assert.match(texto((await foto(R)).at(-1)), /Ya tengo la foto/);
+});
+
+test('montos dichos de forma natural', async () => {
+  limpio(); const R = '51911111111'; await registrada(R);
+  assert.match(texto((await di(R, 'gasté 12 en hilo'))[0]), /\*hilo\* por \*S\/12\*/);
+  assert.match(texto((await di(R, 'pagué doce por el pasaje'))[0]), /\*el pasaje\* por \*S\/12\*/);
+  assert.match(texto((await di(R, 'gasto de 15 en movilidad'))[0]), /\*movilidad\* por \*S\/15\*/);
+  assert.match(texto((await di(R, 'compré hilo 25'))[0]), /\*hilo\* por \*S\/25\*/);
+  assert.match(texto((await di(R, 'compré 3 ovillos'))[0]), /¿Cuánto pagaste/);
+  assert.match(texto((await di(R, 'vendí 2 collares 80'))[0]), /\*2 collares\* por \*S\/80\*/);
+  assert.match(texto((await di(R, 'vendí 2 aretes'))[0]), /¿Por cuánto/);
+});
+
+test('crear una pieza escribiendo, sin tocar el menú', async () => {
+  limpio(); const R = '51911111111'; await registrada(R);
+  for (const f of ['pieza nueva', 'quiero crear un QR', 'nuevo producto', 'Hacer una etiqueta']) {
+    assert.match(texto((await di(R, f))[0]), /Mándame una foto de la pieza/, f);
+    await di(R, 'cancelar');
+  }
+  assert.match(texto((await di(R, 'mis piezas'))[0]), /Todavía no tienes piezas/);
+});
+
 test('si Meta repite un mensaje, la venta se anota una sola vez', async () => {
   limpio(); const R = '51911111111'; await registrada(R);
   const c = aviso(R, { type: 'text', text: { body: 'vendí 1 collar por 40 soles' } });
