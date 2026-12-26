@@ -1,10 +1,10 @@
-/* SenIA · Hoja de estilos
+/* SelIA · Hoja de estilos
  * Layout: barra superior con pestañas; cada canal vive en su propia vista.
  * En escritorio la vista "Sincronía" pone los tres canales en columnas.
  * Color: verde de río (acento), arcilla y oro apagado sobre un papel frío.
  */
 
-/* SenIA · Demo
+/* SelIA · Demo
  * Paleta de la marca: verde oscuro #123F1B, menta #BDD3A7, crema #E8EDD6, matcha #90AD2E.
  * Las series de gráficos conservan colores validados para daltonismo (ver dataviz).
  * Estados de WhatsApp conservan sus colores de marca.
@@ -260,7 +260,7 @@ body::before {
 .sincronia .telefono { height: min(700px, calc(100dvh - 210px)); box-shadow: var(--sombra); }
 
 /* ===================== WhatsApp =====================
- * Esta pantalla imita WhatsApp: usa SUS colores, no los de SenIA.
+ * Esta pantalla imita WhatsApp: usa SUS colores, no los de SelIA.
  * Es una simulación y el jurado debe reconocerla al instante.
  */
 .wa { display: flex; flex-direction: column; height: 100%; background: var(--wa-fondo); position: relative; }

@@ -1,4 +1,4 @@
-/* SenIA por WhatsApp, con personas de verdad.
+/* SelIA por WhatsApp, con personas de verdad.
  * Recibe una ficha `p` y una entrada `e`, cambia la ficha y devuelve respuestas.
  * No habla con Meta ni guarda la ficha: de eso se encarga webhook.mjs, que
  * primero guarda y después responde. Así un reintento no anota dos veces.
@@ -81,7 +81,7 @@ export async function atender(p, e, srv) {
     if (!srv.transcribir) return [{ texto: 'Todavía no puedo escuchar audios. Escríbemelo, por favor.' }];
     let texto;
     try { texto = await srv.transcribir(await srv.bajar(e.media, 16 * 1024 * 1024)); } catch (x) {
-      console.error('[SenIA] audio:', x.message);
+      console.error('[SelIA] audio:', x.message);
       return [{ texto: 'No pude escuchar bien ese audio. Mándalo otra vez o escríbemelo.' }];
     }
     if (!texto) return [{ texto: 'El audio llegó sin voz. Mándalo otra vez, cerca del micrófono.' }];
@@ -123,7 +123,7 @@ export async function atender(p, e, srv) {
       if (p.compro && limpio !== 'empezar') return comprador();
       const util = x.tipo === 'imagen' || (texto && /^(venta|gasto)$/.test(U.intencion(texto).id));
       p.paso = { id: 'nombre', datos: { luego: util ? x : null } };
-      return [{ texto: 'Hola, soy *SenIA*. Te ayudo a llevar tus cuentas y a poner un QR con la historia de cada pieza que haces.\n\nPara eso guardo lo que me cuentas. Puedes borrarlo cuando quieras escribiendo *borrar mis datos*.\n\n¿Cómo te llamas?' }];
+      return [{ texto: 'Hola, soy *SelIA*. Te ayudo a llevar tus cuentas y a poner un QR con la historia de cada pieza que haces.\n\nPara eso guardo lo que me cuentas. Puedes borrarlo cuando quieras escribiendo *borrar mis datos*.\n\n¿Cómo te llamas?' }];
     }
 
     if (toca) return boton(toca);
@@ -177,7 +177,7 @@ export async function atender(p, e, srv) {
       case 'venta': await soltar(); return [{ texto: 'Cuéntame qué vendiste y por cuánto. Por ejemplo: *vendí 2 collares por 80 soles*.' }];
       case 'gasto': await soltar(); return [{ texto: 'Cuéntame qué compraste y cuánto pagaste. Por ejemplo: *compré hilo por 25 soles*.' }];
       case 'resumen': return [cuentas()];
-      case 'mercado': return [{ texto: `Este es el Mercado de SenIA. Puedes mandarlo a quien quieras:\n${c.url}mercado.html`, vista: true }];
+      case 'mercado': return [{ texto: `Este es el Mercado de SelIA. Puedes mandarlo a quien quieras:\n${c.url}mercado.html`, vista: true }];
       case 'ayuda': return [{ texto: c.coordinadora && !esCoordinadora ? `Escríbele a la coordinadora aquí: https://wa.me/${c.coordinadora}` : 'Todavía no hay otra persona conectada a este chat. Escribe *menú* para ver en qué te puedo ayudar.' }];
       case 'deshacer': {
         const i = p.movs.findIndex((m) => m.id === x);
@@ -323,7 +323,7 @@ export async function atender(p, e, srv) {
     let f;
     try { f = await srv.bajar(x.media, FOTO_MAX); } catch (err) {
       if (err.pesado) return [{ texto: 'Esa foto pesa demasiado. Prueba con una más liviana.' }];
-      console.error('[SenIA] foto:', err.message);
+      console.error('[SelIA] foto:', err.message);
       return [{ texto: 'No pude abrir la foto. Mándala otra vez, por favor.' }];
     }
     if (!/^image\/(jpeg|png|webp)$/.test(f.mime)) return [{ texto: 'Ese formato no lo puedo abrir. Mándame una foto normal.' }];
@@ -397,7 +397,7 @@ export async function atender(p, e, srv) {
     if (!z) return [{ texto: 'Esa pieza ya no está disponible. Mira otras aquí:\n' + c.url + 'mercado.html' }];
     if (z.uid === p.uid) return boton('ver:' + id);
     await soltar();
-    return [{ texto: `*${z.h.nombre}*, de las manos de ${z.h.autora}${z.h.precio ? ', ' + soles(z.h.precio) : ''}.\n\nSi la pides, le paso a ${corto(z.h.autora)} tu nombre y tu número para que se pongan de acuerdo. SenIA no cobra ni hace el envío.`, botones: [b('pedir:' + id, 'Sí, la quiero'), b('cancelar', 'No, gracias')] }];
+    return [{ texto: `*${z.h.nombre}*, de las manos de ${z.h.autora}${z.h.precio ? ', ' + soles(z.h.precio) : ''}.\n\nSi la pides, le paso a ${corto(z.h.autora)} tu nombre y tu número para que se pongan de acuerdo. SelIA no cobra ni hace el envío.`, botones: [b('pedir:' + id, 'Sí, la quiero'), b('cancelar', 'No, gracias')] }];
   }
   async function pedir(id) {
     const z = await db.pieza(id);

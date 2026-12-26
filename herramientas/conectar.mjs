@@ -1,4 +1,4 @@
-/* Conecta SenIA con WhatsApp. Guía completa en CONECTAR.md.
+/* Conecta SelIA con WhatsApp. Guía completa en CONECTAR.md.
  *
  *   node herramientas/conectar.mjs              revisa las claves y busca el número; no cambia nada en Meta
  *   node herramientas/conectar.mjs --vercel     sube las claves al proyecto de Vercel
@@ -36,7 +36,7 @@ function anotar(k, v) {
 }
 
 const GRAPH = (env.GRAPH_URL || 'https://graph.facebook.com/' + (env.GRAPH_VERSION || 'v26.0')).replace(/\/$/, '');
-const SITIO = (env.URL_PUBLICA || 'https://senia-amazonia.vercel.app').replace(/\/$/, '');
+const SITIO = (env.URL_PUBLICA || 'https://selia-amazonia.vercel.app').replace(/\/$/, '');
 const tokenApp = env.META_APP_ID + '|' + env.META_APP_SECRET;
 
 async function meta(ruta, token = env.WHATSAPP_TOKEN, cuerpo) {
@@ -79,12 +79,12 @@ for (const id of cuentas) {
   } catch (e) { ojo('No pude abrir la cuenta ' + id + ': ' + e.message); }
 }
 const elegido = env.WHATSAPP_PHONE_NUMBER_ID ? numeros.find((x) => x.id === env.WHATSAPP_PHONE_NUMBER_ID) : numeros.length === 1 && numeros[0];
-if (!elegido) alto(numeros.length ? 'Copia el id del número que usará SenIA en WHATSAPP_PHONE_NUMBER_ID.' : 'Esa cuenta no tiene ningún número. Agrega uno en WhatsApp Manager.');
+if (!elegido) alto(numeros.length ? 'Copia el id del número que usará SelIA en WHATSAPP_PHONE_NUMBER_ID.' : 'Esa cuenta no tiene ningún número. Agrega uno en WhatsApp Manager.');
 anotar('WHATSAPP_PHONE_NUMBER_ID', elegido.id);
 anotar('WHATSAPP_BUSINESS_ACCOUNT_ID', elegido.cuenta);
 anotar('WHATSAPP_NUMERO', elegido.display_phone_number.replace(/\D/g, ''));
 if (!env.WHATSAPP_VERIFY_TOKEN) anotar('WHATSAPP_VERIFY_TOKEN', randomBytes(24).toString('hex'));
-bien('SenIA usará el ' + elegido.display_phone_number + '.');
+bien('SelIA usará el ' + elegido.display_phone_number + '.');
 const sinRegistrar = elegido.platform_type && elegido.platform_type !== 'CLOUD_API';
 
 /* --- 3. acciones --- */
@@ -111,13 +111,13 @@ if (pide('activar')) {
   console.log('\nActivar');
   const destino = SITIO + '/api/whatsapp';
   const e = await fetch(SITIO + '/api/estado').then((r) => r.json()).catch(() => null);
-  if (!e) alto('El sitio publicado todavía no tiene el servidor de SenIA. Publica los cambios primero.');
+  if (!e) alto('El sitio publicado todavía no tiene el servidor de SelIA. Publica los cambios primero.');
   if (!e.guardado) alto('Falta conectar la base de datos en Vercel (paso 3 de CONECTAR.md).');
   if (!e.whatsapp) alto('El sitio publicado todavía no tiene las claves. Corre esto con --vercel y vuelve a desplegar.');
   let actual;
   try { actual = ((await meta(env.META_APP_ID + '/subscriptions', tokenApp)).data || []).find((x) => x.object === 'whatsapp_business_account'); } catch (x) { alto(x.message); }
   if (actual && actual.callback_url !== destino && !pide('reemplazar')) {
-    alto('Esta app ya manda sus mensajes a ' + actual.callback_url + '.\n    Si sigo, ese otro sistema deja de recibirlos. Lo recomendable es crear una app solo para SenIA.\n    Si de verdad quieres cambiarlo, agrega --reemplazar.');
+    alto('Esta app ya manda sus mensajes a ' + actual.callback_url + '.\n    Si sigo, ese otro sistema deja de recibirlos. Lo recomendable es crear una app solo para SelIA.\n    Si de verdad quieres cambiarlo, agrega --reemplazar.');
   }
   try {
     await meta(env.META_APP_ID + '/subscriptions', tokenApp, { object: 'whatsapp_business_account', callback_url: destino, verify_token: env.WHATSAPP_VERIFY_TOKEN, fields: 'messages' });

@@ -1,12 +1,14 @@
-# SenIA
+# SelIA
 
 Propuesta y prototipo para Impact Startup Competition 2027 · Amazonía Viva.
 Cada pieza hecha a mano lleva un QR, y el QR abre la historia de quien la hizo.
 
-En línea: https://senia-amazonia.vercel.app
+En línea: https://selia-amazonia.vercel.app
 
-El proyecto se llamaba ManosVivas y el repositorio conserva ese nombre. La dirección anterior,
-`manosvivas-liart.vercel.app`, redirige a la actual para que los QR ya creados sigan abriendo.
+El proyecto se llamaba ManosVivas y el repositorio conserva ese nombre. Las direcciones anteriores,
+`manosvivas-liart.vercel.app` y `senia-amazonia.vercel.app`, redirigen a la actual para que los QR ya
+creados sigan abriendo. Algunas claves internas (`senia.*` en el navegador, `senia:` en la base de datos)
+conservan el nombre antiguo para no perder lo guardado.
 
 | Página | Para quién | Qué hace |
 |---|---|---|
@@ -15,7 +17,7 @@ El proyecto se llamaba ManosVivas y el repositorio conserva ese nombre. La direc
 | `pieza.html` | Comprador | Lo que se abre al escanear: historia, autora y reparto del precio |
 | `mercado.html` | Comprador | Piezas reales publicadas por WhatsApp |
 | `demo.html` | Jurado | Recorrido simulado: WhatsApp, app de la coordinadora y Mercado |
-| WhatsApp de SenIA | Artesana | Anota cuentas, crea el QR con foto y recibe pedidos |
+| WhatsApp de SelIA | Artesana | Anota cuentas, crea el QR con foto y recibe pedidos |
 
 El WhatsApp real está programado y probado contra un Meta simulado, pero todavía no tiene un número
 conectado. Para encenderlo, sigue [CONECTAR.md](CONECTAR.md). Mientras tanto, la web no muestra el
@@ -105,6 +107,6 @@ Lo que funciona de verdad: crear, descargar, imprimir y abrir los QR.
 
 Lo que está listo pero sin encender: el WhatsApp real, los pedidos y el Mercado.
 
-Todo lo que pasa dentro de la demo es simulado. SenIA no cobra ni hace envíos. Asociación, artesanas, compradores y pedidos son ficticios, y las imágenes son
+Todo lo que pasa dentro de la demo es simulado. SelIA no cobra ni hace envíos. Asociación, artesanas, compradores y pedidos son ficticios, y las imágenes son
 referenciales. Las comunidades y distritos son reales y se usan solo como contexto geográfico;
 ninguna ha sido consultada. No hay convenios ni pilotos firmados.

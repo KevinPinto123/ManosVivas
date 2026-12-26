@@ -1,4 +1,4 @@
-/* SenIA · La etiqueta que cuelga en la portada.
+/* SelIA · La etiqueta que cuelga en la portada.
  * Está quieta hasta que alguien la agarra y la arrastra. Al soltarla cae, se
  * balancea del ojal y vuelve a quedar quieta; entonces deja de calcular.
  * Es un cuerpo rígido (posición y giro) sujeto a una cuerda. Medidas en píxeles

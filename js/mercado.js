@@ -1,4 +1,4 @@
-/* SenIA · Mercado con las piezas publicadas por WhatsApp.
+/* SelIA · Mercado con las piezas publicadas por WhatsApp.
  * Los textos los escriben otras personas: se ponen con textContent, nunca como HTML. */
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* SenIA · Landing
+/* SelIA · Landing
  * Escenas fijas guiadas por el scroll, el tejido que se vuelve QR, la etiqueta
  * que se puede arrastrar y un teléfono que reproduce la aritmética real de la demo:
  * 80 − 22 − 13 − 20 = 25. Con prefers-reduced-motion todo se ve en su estado final.
@@ -276,7 +276,7 @@
           arrancado = true;
           (async function bucle() {
             for (;;) {
-              try { await ciclo(); } catch (err) { console.error('[SenIA] animación', err); estadoFinal(); return; }
+              try { await ciclo(); } catch (err) { console.error('[SelIA] animación', err); estadoFinal(); return; }
             }
           })();
         }

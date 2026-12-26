@@ -1,4 +1,4 @@
-/* SenIA · El agente de WhatsApp
+/* SelIA · El agente de WhatsApp
  * Dos asistentes sobre el mismo chat:
  * Agente Negocio → registra ventas, gastos y arma el resumen del día.
  * Agente Marca → convierte una foto en una ficha comercial para aprobar.
@@ -110,7 +110,7 @@ window.MV = window.MV || {};
       materiales: ['Semillas de huayruro', 'Mostacilla de vidrio', 'Hilo encerado'],
       nombre: 'Collar Nuwa de huayruro',
       descripcion: 'Collar tejido a mano con semillas de huayruro recogidas del suelo del bosque y mostacilla de vidrio. Cada pieza es única: el tamaño y el tono de la semilla los pone la naturaleza.',
-      post: ' Nuevo en el Mercado SenIA\nCollar de huayruro hecho a mano en Urakusa, Condorcanqui.\nSemillas recogidas del suelo, ensartadas una por una.\nS/{{precio}} · Pedidos por mensaje directo.\n#ArtesaníaAmazónica #HechoAMano #Condorcanqui',
+      post: ' Nuevo en el Mercado SelIA\nCollar de huayruro hecho a mano en Urakusa, Condorcanqui.\nSemillas recogidas del suelo, ensartadas una por una.\nS/{{precio}} · Pedidos por mensaje directo.\n#ArtesaníaAmazónica #HechoAMano #Condorcanqui',
       estadoWa: ' Collar de huayruro · S/{{precio}} · Hecho a mano en Urakusa. Escríbeme para separarlo.',
       costoMaterial: 14, costoEmpaque: 6, horas: 2, precioSugerido: 55,
     },
@@ -123,7 +123,7 @@ window.MV = window.MV || {};
       materiales: ['Tamshi', 'Bombonaje teñido con corteza'],
       nombre: 'Canasta Yaku de tamshi',
       descripcion: 'Canasta tejida en liana de tamshi, firme y liviana. Sirve para la mesa, para guardar o para llevar. Tejida en húmedo y secada a la sombra.',
-      post: ' Nuevo en el Mercado SenIA\nCanasta de tamshi tejida a mano en Puerto Galilea.\nLiana cortada en menguante, como enseña la abuela.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cestería #ArtesaníaAmazónica #Wampís',
+      post: ' Nuevo en el Mercado SelIA\nCanasta de tamshi tejida a mano en Puerto Galilea.\nLiana cortada en menguante, como enseña la abuela.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cestería #ArtesaníaAmazónica #Wampís',
       estadoWa: ' Canasta de tamshi · S/{{precio}} · Tejida a mano. Quedan pocas.',
       costoMaterial: 10, costoEmpaque: 10, horas: 7, precioSugerido: 115,
     },
@@ -136,7 +136,7 @@ window.MV = window.MV || {};
       materiales: ['Arcilla de orilla', 'Tierras de color', 'Resina vegetal'],
       nombre: 'Cuenco Nunka de barro',
       descripcion: 'Cuenco modelado a mano por rollos, sin torno, pintado con tierras de color y sellado con resina vegetal. Cocido a leña.',
-      post: ' Nuevo en el Mercado SenIA\nCuenco de barro hecho a mano en Huampami, río Cenepa.\nArcilla de la orilla, cocido a leña.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cerámica #ArtesaníaAmazónica #Awajún',
+      post: ' Nuevo en el Mercado SelIA\nCuenco de barro hecho a mano en Huampami, río Cenepa.\nArcilla de la orilla, cocido a leña.\nS/{{precio}} · Pedidos por mensaje directo.\n#Cerámica #ArtesaníaAmazónica #Awajún',
       estadoWa: ' Cuenco de barro · S/{{precio}} · Hecho a mano, pieza única.',
       costoMaterial: 9, costoEmpaque: 14, horas: 5, precioSugerido: 90,
     },
@@ -211,7 +211,7 @@ window.MV = window.MV || {};
         case 'saludo':
           return [{
             de: 'bot', tipo: 'chips',
-            texto: `¡Hola, ${persona.corto}! Soy SenIA.\n\n¿Qué quieres hacer hoy?`,
+            texto: `¡Hola, ${persona.corto}! Soy SelIA.\n\n¿Qué quieres hacer hoy?`,
             botones: [
               { id: 'ejemplo-venta', titulo: ' Anotar una venta' },
               { id: 'resumen', titulo: ' Mi resumen' },
@@ -573,7 +573,7 @@ window.MV = window.MV || {};
         if (!nuevo) return [{ de: 'bot', tipo: 'texto', texto: 'Esa pieza ya estaba publicada. ' }];
         return [{
           de: 'bot', tipo: 'texto',
-          texto: `¡Publicado! *${nuevo.nombre}* ya aparece en el Mercado SenIA.\n\nTe aviso apenas alguien lo pida.`,
+          texto: `¡Publicado! *${nuevo.nombre}* ya aparece en el Mercado SelIA.\n\nTe aviso apenas alguien lo pida.`,
         }].concat(agente.enviarQr(nuevo.id));
       }
 

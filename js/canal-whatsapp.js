@@ -1,4 +1,4 @@
-/* SenIA · Canal 1 — el chat de WhatsApp
+/* SelIA · Canal 1 — el chat de WhatsApp
  * Es el canal principal: lo que la artesana escribe aquí mueve todo el sistema.
  * La interfaz imita WhatsApp a propósito: el jurado tiene que reconocerla de
  * inmediato. Los colores de esta pantalla son los de WhatsApp, no los de la marca.
@@ -56,7 +56,7 @@ window.MV = window.MV || {};
           <button type="button" class="wa__icono wa__volver" aria-label="Volver">${ico('volver')}</button>
           <div class="wa__avatar" aria-hidden="true"><img src="img/Logo_vector.svg" alt=""></div>
           <div class="wa__quien">
-            <div class="wa__nombre">SenIA</div>
+            <div class="wa__nombre">SelIA</div>
             <div class="wa__estado" id="wa-estado">en línea</div>
           </div>
           <button type="button" class="wa__icono" aria-label="Videollamada">${ico('video')}</button>
@@ -70,7 +70,7 @@ window.MV = window.MV || {};
           <span id="wa-comunidad"></span>
         </div>
 
-        <div class="wa__hilo" id="wa-hilo" role="log" aria-live="polite" aria-label="Conversación con SenIA"></div>
+        <div class="wa__hilo" id="wa-hilo" role="log" aria-live="polite" aria-label="Conversación con SelIA"></div>
 
         <div class="wa__bandeja" id="wa-bandeja" hidden>
           <div class="wa__bandeja-rejilla">
@@ -223,7 +223,7 @@ window.MV = window.MV || {};
         A().notificar('mensaje-bot');
       }
     } catch (e) {
-      console.error('[SenIA] el agente falló', e);
+      console.error('[SelIA] el agente falló', e);
       mostrarEscribiendo(false);
       A().agregarMensaje(quien, {
         de: 'bot', tipo: 'chips',

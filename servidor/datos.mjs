@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { config } from './config.mjs';
 
-/* --- memoria: solo los comandos que SenIA usa ------------------------------ */
+/* --- memoria: solo los comandos que SelIA usa ------------------------------ */
 export function memoria(archivo) {
   let m = new Map();
   if (archivo && fs.existsSync(archivo)) m = new Map(JSON.parse(fs.readFileSync(archivo, 'utf8')));
@@ -59,7 +59,7 @@ function orden() {
 }
 export function olvidarLocal() { local = null; } // para las pruebas
 
-/* --- lo que guarda SenIA ---------------------------------------------------- */
+/* --- lo que guarda SelIA ---------------------------------------------------- */
 const P = 'senia:';
 const LETRAS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin 0/O ni 1/I: se puede dictar
 export function nuevoId(n = 6) {

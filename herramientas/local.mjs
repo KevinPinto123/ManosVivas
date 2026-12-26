@@ -1,4 +1,4 @@
-/* Abre SenIA en tu computadora, con la web y el servidor juntos, sin instalar nada.
+/* Abre SelIA en tu computadora, con la web y el servidor juntos, sin instalar nada.
  *   node herramientas/local.mjs        http://localhost:8731
  * Si existe .env.local usa esas claves. Lo guardado queda en .datos/local.json,
  * salvo que haya una base de datos configurada. */
@@ -36,4 +36,4 @@ http.createServer(async (q, r) => {
     if (!tipo || dentro.startsWith('..') || dentro.split(path.sep).some((x) => x.startsWith('.')) || !fs.existsSync(ruta)) { r.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No existe'); return; }
     r.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'no-store' }); fs.createReadStream(ruta).pipe(r);
   } catch (e) { console.error(e); if (!r.headersSent) r.writeHead(500); r.end(); }
-}).listen(PUERTO, 'localhost', () => console.log('SenIA en http://localhost:' + PUERTO));
+}).listen(PUERTO, 'localhost', () => console.log('SelIA en http://localhost:' + PUERTO));

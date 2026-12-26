@@ -22,7 +22,7 @@ export async function recibir(peticion) {
   try { aviso = JSON.parse(cuerpo); } catch (e) { return new Response('JSON no válido', { status: 400 }); }
   let fallo = false;
   for (const m of leerAviso(aviso, c.telefonoId)) {
-    try { await uno(m); } catch (e) { fallo = true; console.error('[SenIA] mensaje sin atender:', e.message); }
+    try { await uno(m); } catch (e) { fallo = true; console.error('[SelIA] mensaje sin atender:', e.message); }
   }
   // Con 500 Meta reintenta. Es seguro: lo ya anotado queda marcado en la ficha.
   return new Response(fallo ? 'Reintentar' : 'OK', { status: fallo ? 500 : 200 });
@@ -78,7 +78,7 @@ async function uno({ id, quien, e }) {
 async function mandar(p, r) {
   for (let i = 0; i < 2; i += 1) {
     try { await enviar(p, r); return; } catch (e) {
-      if (i || (e.estado >= 400 && e.estado < 500 && e.estado !== 429)) { console.error('[SenIA] envío:', e.message); return; }
+      if (i || (e.estado >= 400 && e.estado < 500 && e.estado !== 429)) { console.error('[SelIA] envío:', e.message); return; }
       await new Promise((ok) => setTimeout(ok, 700));
     }
   }

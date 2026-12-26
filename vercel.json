@@ -15,7 +15,18 @@
           "value": "manosvivas-liart.vercel.app"
         }
       ],
-      "destination": "https://senia-amazonia.vercel.app/$1",
+      "destination": "https://selia-amazonia.vercel.app/$1",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "senia-amazonia.vercel.app"
+        }
+      ],
+      "destination": "https://selia-amazonia.vercel.app/$1",
       "permanent": false
     }
   ],

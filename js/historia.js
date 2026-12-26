@@ -1,4 +1,4 @@
-/* SenIA · Historias con QR
+/* SelIA · Historias con QR
  * Cada pieza lleva un QR real que abre su historia en cualquier teléfono.
  * Como el sitio no tiene servidor, la historia viaja DENTRO del enlace:
  *   pieza.html?p=p1          piezas de demostración, que ya están en la página
@@ -13,7 +13,7 @@ window.MV = window.MV || {};
   'use strict';
 
   // Un QR que apunte a localhost no abre en el teléfono de nadie.
-  const PRODUCCION = 'https://senia-amazonia.vercel.app/';
+  const PRODUCCION = 'https://selia-amazonia.vercel.app/';
   const MAX = { nombre: 48, autora: 40, comunidad: 40, historia: 280, materiales: 80 };
 
   const TIPOS = {
@@ -299,7 +299,7 @@ window.MV = window.MV || {};
     document.body.appendChild(f);
     const d = f.contentDocument;
     d.open();
-    d.write(`<!doctype html><title>Etiquetas SenIA</title><style>@page{margin:10mm}body{margin:0;display:flex;flex-wrap:wrap;gap:4mm}img{width:60mm;height:100mm;outline:.2mm dashed #999;break-inside:avoid}</style>${urls.map((u) => `<img src="${u}" alt="">`).join('')}`);
+    d.write(`<!doctype html><title>Etiquetas SelIA</title><style>@page{margin:10mm}body{margin:0;display:flex;flex-wrap:wrap;gap:4mm}img{width:60mm;height:100mm;outline:.2mm dashed #999;break-inside:avoid}</style>${urls.map((u) => `<img src="${u}" alt="">`).join('')}`);
     d.close();
     await Promise.all(Array.from(d.images).map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
     f.contentWindow.focus();

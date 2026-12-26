@@ -1,4 +1,4 @@
-/* SenIA · Almacén
+/* SelIA · Almacén
  * Un solo estado para los tres canales. Patrón observable simple:
  * los canales se suscriben y se redibujan cuando algo cambia, venga de donde venga.
  * La "API" es falsa: funciones async con latencia de 300–600 ms para que la demo
@@ -9,7 +9,7 @@ window.MV = window.MV || {};
 (function (MV) {
   'use strict';
 
-  const CLAVE = 'senia.estado.v8';
+  const CLAVE = 'senia.estado.v9';
   const oyentes = new Set();
   let estado = null;
   let seq = 0;
@@ -20,7 +20,7 @@ window.MV = window.MV || {};
       const crudo = localStorage.getItem(CLAVE);
       if (!crudo) return null;
       const dato = JSON.parse(crudo);
-      return dato && dato.version === 8 ? dato : null;
+      return dato && dato.version === 9 ? dato : null;
     } catch (e) { return null; }
   }
 
@@ -32,7 +32,7 @@ window.MV = window.MV || {};
   function notificar(motivo) {
     guardar();
     oyentes.forEach((fn) => {
-      try { fn(estado, motivo); } catch (e) { console.error('[SenIA] oyente falló', e); }
+      try { fn(estado, motivo); } catch (e) { console.error('[SelIA] oyente falló', e); }
     });
   }
 
@@ -304,7 +304,7 @@ window.MV = window.MV || {};
       estado.acceso.vence = Date.now() + 5 * 60000;
       agregarMensaje(aid, {
         de: 'bot', tipo: 'codigo', codigo,
-        texto: `Tu código para entrar a SenIA es *${codigo}*.\n\nVence en 5 minutos. No lo compartas con nadie.`,
+        texto: `Tu código para entrar a SelIA es *${codigo}*.\n\nVence en 5 minutos. No lo compartas con nadie.`,
       });
       estado.personaActiva = aid;
       registrarEvento('whatsapp', `Código de acceso enviado a ${artesana(aid).corto}`, ['whatsapp']);

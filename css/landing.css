@@ -1,4 +1,4 @@
-/* SenIA · Landing. La imagen manda; el texto solo la nombra. */
+/* SelIA · Landing. La imagen manda; el texto solo la nombra. */
 
 .hilo { height: 3px; background: var(--linea); position: relative; }
 .hilo i { position: absolute; left: 0; top: 50%; width: 16px; height: 13px; margin: -6.5px 0 0 -8px; border-radius: 50%; background: linear-gradient(90deg, var(--huayruro) 62%, #14100E 62%); will-change: transform; }

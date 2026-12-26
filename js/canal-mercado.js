@@ -1,4 +1,4 @@
-/* SenIA · Canal 3 — el Mercado
+/* SelIA · Canal 3 — el Mercado
  * Lo que ve un comprador: catálogo colectivo, la historia detrás de cada pieza
  * y el estado real del pedido que hizo.
  */
@@ -31,7 +31,7 @@ window.MV = window.MV || {};
     return `<div class="mercado">
       <header class="mercado__cabecera">
         <div style="flex:1;min-width:260px">
-          <span class="rotulo">Mercado SenIA</span>
+          <span class="rotulo">Mercado SelIA</span>
           <h2>Creaciones con identidad amazónica</h2>
           <p>Piezas hechas a mano por mujeres de la ${U().escapar(S().asociacion.nombre)},
              en ${U().escapar(S().asociacion.provincia)}, ${U().escapar(S().asociacion.region)}.
@@ -207,7 +207,7 @@ window.MV = window.MV || {};
 
   function seccionEjes() {
     return `<div class="bloque">
-      <div class="bloque__cabeza"><h4>Cómo responde SenIA al reto Amazonía Viva</h4></div>
+      <div class="bloque__cabeza"><h4>Cómo responde SelIA al reto Amazonía Viva</h4></div>
       <div class="ejes">
         <div class="eje">
           <h4>Bioeconomía</h4>

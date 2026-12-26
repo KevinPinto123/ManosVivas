@@ -26,7 +26,7 @@ export async function pieza(peticion) {
     const f = z.foto && await db.foto(id);
     if (!f) return json({ error: 'sin foto' }, 404);
     return new Response(Buffer.from(f.b64, 'base64'), { headers: { 'Content-Type': f.mime, 'Cache-Control': 'public, max-age=300' } });
-  } catch (e) { console.error('[SenIA] pieza:', e.message); return json({ error: 'sin conexión' }, 503); }
+  } catch (e) { console.error('[SelIA] pieza:', e.message); return json({ error: 'sin conexión' }, 503); }
 }
 
 export async function piezas() {
@@ -34,5 +34,5 @@ export async function piezas() {
   try {
     const db = datos();
     return json({ piezas: (await db.piezas(await db.mercado())).map(ver), whatsapp: numero() });
-  } catch (e) { console.error('[SenIA] mercado:', e.message); return json({ error: 'sin conexión' }, 503); }
+  } catch (e) { console.error('[SelIA] mercado:', e.message); return json({ error: 'sin conexión' }, 503); }
 }

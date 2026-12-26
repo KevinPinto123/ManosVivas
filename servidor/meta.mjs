@@ -16,7 +16,7 @@ export function leerAviso(aviso, telefonoId) {
     const v = cambio.value || {};
     if (cambio.field !== 'messages' || !v.metadata || String(v.metadata.phone_number_id) !== telefonoId) continue;
     for (const s of v.statuses || []) {
-      if (s.status === 'failed') console.error('[SenIA] WhatsApp no entregó un mensaje, código', (s.errors || []).map((x) => x.code).join(','));
+      if (s.status === 'failed') console.error('[SelIA] WhatsApp no entregó un mensaje, código', (s.errors || []).map((x) => x.code).join(','));
     }
     for (const m of v.messages || []) {
       const c = (v.contacts || []).find((x) => (m.from_user_id && x.user_id === m.from_user_id) || (m.from && x.wa_id === m.from)) || (v.contacts || [])[0] || {};
@@ -73,7 +73,7 @@ async function graph(ruta, opciones = {}) {
 
 const corta = (t, n) => { const a = Array.from(t); return a.length > n ? a.slice(0, n - 1).join('') + '…' : t; };
 
-/** De respuesta de SenIA a mensaje de WhatsApp, dentro de los límites de Meta. */
+/** De respuesta de SelIA a mensaje de WhatsApp, dentro de los límites de Meta. */
 export function armar(r) {
   if (r.pedirTelefono) return { type: 'interactive', interactive: { type: 'request_contact_info', body: { text: corta(r.texto, 1024) }, action: { name: 'request_contact_info' } } };
   if (r.plantilla) return { type: 'template', template: { name: r.plantilla, language: { code: 'es' }, components: [{ type: 'body', parameters: r.datos.map((text) => ({ type: 'text', text })) }] } };
@@ -93,7 +93,7 @@ export async function enviar(p, r) {
   if (r.qr) {
     const f = new FormData();
     f.append('messaging_product', 'whatsapp'); f.append('type', 'image/png');
-    f.append('file', new Blob([qrPng(r.qr)], { type: 'image/png' }), 'qr-senia.png');
+    f.append('file', new Blob([qrPng(r.qr)], { type: 'image/png' }), 'qr-selia.png');
     const { id } = await (await graph(c.telefonoId + '/media', { method: 'POST', body: f })).json();
     cuerpo = { type: 'image', image: { id, caption: corta(r.texto, 1024) } };
   } else cuerpo = armar(r);

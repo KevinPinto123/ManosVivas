@@ -1,4 +1,4 @@
-/* SenIA · Armazón
+/* SelIA · Armazón
  * Pestañas, pantalla de pitch y la demo guiada para el jurado.
  * Los tres canales viven en nodos únicos que se mueven entre vistas, así nunca
  * se pierde el estado del chat ni el scroll al cambiar de pestaña.
@@ -30,7 +30,7 @@ window.MV = window.MV || {};
     return `<div class="pitch">
       <section class="heroe">
         <div>
-          <span class="rotulo">Demo funcional · SenIA</span>
+          <span class="rotulo">Demo funcional · SelIA</span>
           <h1>Tres canales, <span>un solo sistema.</span></h1>
           <p class="heroe__lema">Recorre la demo guiada o explora cada canal por tu cuenta. Todo lo que pasa en WhatsApp aparece al instante en la app y en el Mercado.</p>
           <div class="heroe__acciones">
@@ -154,7 +154,7 @@ window.MV = window.MV || {};
               <div class="marca__sub">Condorcanqui · Amazonas</div>
             </div>
           </div>
-          <nav class="pestanas" role="tablist" aria-label="Canales de SenIA" id="nav"></nav>
+          <nav class="pestanas" role="tablist" aria-label="Canales de SelIA" id="nav"></nav>
           <div class="acciones-barra" id="acciones-barra">
             <button class="boton-icono" id="btn-guion" title="Cargar una conversación de ejemplo">Conversación de ejemplo</button>
             <button class="boton-icono" id="btn-reiniciar" title="Volver a los datos iniciales">↻ Reiniciar</button>
@@ -285,7 +285,7 @@ window.MV = window.MV || {};
     const r = A().resumenDia(aid);
     chat.mensajes.push(
       m(0, 'yo', 'texto', { texto: 'Buenas tardes', estado: 'leido' }),
-      m(1, 'bot', 'texto', { texto: '¡Hola, Rosa! Soy SenIA.\n\n¿Qué quieres hacer hoy?' }),
+      m(1, 'bot', 'texto', { texto: '¡Hola, Rosa! Soy SelIA.\n\n¿Qué quieres hacer hoy?' }),
       m(2, 'yo', 'texto', { texto: 'vendí dos collares por 80 soles', estado: 'leido' }),
       m(3, 'bot', 'venta', { titulo: '¡Registré tu venta!', producto: 'Collar de huayruro y achira', cantidad: 2, monto: 80, acumulado: { ventas: r.ventas, piezas: r.piezas } }),
       m(4, 'yo', 'texto', { texto: 'compré mostacilla por 60 soles', estado: 'leido' }),

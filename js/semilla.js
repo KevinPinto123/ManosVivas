@@ -1,4 +1,4 @@
-/* SenIA · Datos de demostración
+/* SelIA · Datos de demostración
  * ----------------------------------------------------------------------------
  * TODO lo que está aquí es FICTICIO. Las personas, la asociación, los compradores
  * y los pedidos no existen. Los distritos y comunidades de Condorcanqui (Amazonas)
@@ -324,15 +324,15 @@ MV.crearSemilla = function crearSemilla() {
   msg('a5', -5, 19, 3, 'bot', { tipo: 'texto', texto: 'Anotado. ¿Quieres que la publique en el Mercado con foto?' });
 
   return {
-    version: 8,
+    version: 9,
     config: {
       moneda: 'S/',
       tarifaHora: 10,
-      enlaceMercado: 'https://senia-amazonia.vercel.app/demo.html#mercado',
+      enlaceMercado: 'https://selia-amazonia.vercel.app/demo.html#mercado',
     },
     asociacion: {
-      nombre: 'Red de Artesanas SenIA',
-      corto: 'Red SenIA',
+      nombre: 'Red de Artesanas SelIA',
+      corto: 'Red SelIA',
       provincia: 'Condorcanqui',
       region: 'Amazonas',
       pueblos: 'Awajún y Wampís',

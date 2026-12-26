@@ -1,4 +1,4 @@
-/* SenIA · Muestra el botón de WhatsApp solo si el número está conectado de verdad.
+/* SelIA · Muestra el botón de WhatsApp solo si el número está conectado de verdad.
  *   [data-wsp]      se ve con conexión; su valor es el mensaje ya escrito
  *   [data-sin-wsp]  se ve sin conexión
  */

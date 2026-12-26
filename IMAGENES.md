@@ -1,4 +1,4 @@
-# Imágenes de SenIA
+# Imágenes de SelIA
 
 Todas las páginas salen de seis imágenes originales en `img/`. De ellas se hicieron los recortes y
 las versiones ligeras (`.webp`) de `img/web/`, que son las que se muestran. Los recortes se ampliaron
@@ -73,7 +73,7 @@ tamaño. Cambiar solo el `.jpg` no cambia lo que se ve en la página.
 
 ---
 
-## 4. `img/pilar-mercado.jpg` — Mercado SenIA
+## 4. `img/pilar-mercado.jpg` — Mercado SelIA
 
 - **Proporción:** 4:5 (vertical, 1600 × 2000 px)
 

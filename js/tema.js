@@ -1,4 +1,4 @@
-/* SenIA · Tema claro y oscuro
+/* SelIA · Tema claro y oscuro
  * Por defecto sigue al sistema. El botón fija uno de los dos y lo recuerda,
  * que es lo que hace falta al proyectar desde una laptop ajena.
  * La preferencia se comparte entre la landing y la demo.

@@ -62,12 +62,12 @@ function limpio(extra = {}) {
   for (const k of Object.keys(process.env)) if (/^(WHATSAPP|META|KV_|UPSTASH|TRANSCRIPCION|COORDINADORA|GRAPH|URL_PUBLICA)/.test(k)) delete process.env[k];
   Object.assign(process.env, {
     SENIA_LOCAL: '1', WHATSAPP_TOKEN: 'token', WHATSAPP_PHONE_NUMBER_ID: 'TEL', META_APP_SECRET: 'secreto',
-    WHATSAPP_VERIFY_TOKEN: 'verifica', WHATSAPP_NUMERO: '51999888777', URL_PUBLICA: 'https://senia.ejemplo', ...extra,
+    WHATSAPP_VERIFY_TOKEN: 'verifica', WHATSAPP_NUMERO: '51999888777', URL_PUBLICA: 'https://selia.ejemplo', ...extra,
   });
   olvidarLocal(); enviados = []; subidas = []; caido = false;
 }
 
-const pedir = (cuerpo, firma) => POST(new Request('https://senia.ejemplo/api/whatsapp', {
+const pedir = (cuerpo, firma) => POST(new Request('https://selia.ejemplo/api/whatsapp', {
   method: 'POST', body: cuerpo, headers: { 'x-hub-signature-256': firma ?? 'sha256=' + createHmac('sha256', 'secreto').update(cuerpo).digest('hex') },
 }));
 function aviso(de, mensaje, id = 'wamid.' + (n += 1)) {
@@ -96,11 +96,11 @@ async function conPieza(de, nombre = 'Collar rojo') {
   const r = await toca(de, 'publicar');
   return /w=([A-Z0-9]{6})/.exec(r.map(texto).join(' '))[1];
 }
-const api = async (id, extra = '') => publico.pieza(new Request('https://senia.ejemplo/api/pieza?id=' + id + extra));
+const api = async (id, extra = '') => publico.pieza(new Request('https://selia.ejemplo/api/pieza?id=' + id + extra));
 
 test('Meta comprueba la dirección solo con la clave correcta', async () => {
   limpio();
-  const url = (t) => new Request(`https://senia.ejemplo/api/whatsapp?hub.mode=subscribe&hub.verify_token=${t}&hub.challenge=123`);
+  const url = (t) => new Request(`https://selia.ejemplo/api/whatsapp?hub.mode=subscribe&hub.verify_token=${t}&hub.challenge=123`);
   assert.equal(await (await GET(url('verifica'))).text(), '123');
   assert.equal((await GET(url('otra'))).status, 403);
   delete process.env.WHATSAPP_VERIFY_TOKEN;

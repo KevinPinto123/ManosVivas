@@ -1,4 +1,4 @@
-/* SenIA · Piezas de interfaz compartidas por los tres canales. */
+/* SelIA · Piezas de interfaz compartidas por los tres canales. */
 window.MV = window.MV || {};
 
 (function (MV) {
@@ -236,7 +236,7 @@ window.MV = window.MV || {};
           if (b.dataset.qrAccion === 'imprimir') await MV.historia.imprimir([{ h, enlace, foto }]);
           else await MV.historia.descargar(h, enlace, foto);
         } catch (e) {
-          console.error('[SenIA] etiqueta', e);
+          console.error('[SelIA] etiqueta', e);
           avisar('mercado', 'No se pudo crear la etiqueta. Recarga la página e inténtalo otra vez.');
         } finally { b.disabled = false; b.textContent = antes; }
       });

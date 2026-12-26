@@ -1,4 +1,4 @@
-/* SenIA · Canal 2 — la app de la coordinadora
+/* SelIA · Canal 2 — la app de la coordinadora
  * Entra con un código de un solo uso que llega por WhatsApp. Desde aquí se
  * confirman pedidos, se reparte la producción y se resuelve lo que el agente
  * no pudo entender solo.
@@ -29,7 +29,7 @@ window.MV = window.MV || {};
     const a = A().artesana(candidata);
     if (pasoAcceso === 'telefono') {
       return `<div class="app">
-        <div class="app__barra"><div><h3>SenIA</h3><small>Red de Artesanas · Condorcanqui</small></div></div>
+        <div class="app__barra"><div><h3>SelIA</h3><small>Red de Artesanas · Condorcanqui</small></div></div>
         <div class="acceso">
           <div style="font-size:42px" aria-hidden="true"></div>
           <h3>Entra con tu número</h3>
@@ -50,7 +50,7 @@ window.MV = window.MV || {};
       </div>`;
     }
     return `<div class="app">
-      <div class="app__barra"><div><h3>SenIA</h3><small>Verificando tu número</small></div></div>
+      <div class="app__barra"><div><h3>SelIA</h3><small>Verificando tu número</small></div></div>
       <div class="acceso">
         <div style="font-size:42px" aria-hidden="true"></div>
         <h3>Revisa tu WhatsApp</h3>
@@ -381,7 +381,7 @@ window.MV = window.MV || {};
             return { h: MV.historia.normalizar(MV.historia.deProducto(p, a)), enlace: MV.historia.enlaceProducto(p, a), foto: p.url || (p.img ? MV.historia.ruta(p.img) : null) };
           }));
         } catch (e) {
-          console.error('[SenIA] etiquetas', e);
+          console.error('[SelIA] etiquetas', e);
           raiz.querySelector('#qr-error').textContent = 'No se pudieron crear las etiquetas. Recarga la página e inténtalo otra vez.';
         }
         todas.disabled = false; todas.textContent = 'Imprimir todas';

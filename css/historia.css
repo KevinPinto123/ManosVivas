@@ -1,4 +1,4 @@
-/* SenIA · Creador de QR (crear.html) e historia de la pieza (pieza.html).
+/* SelIA · Creador de QR (crear.html) e historia de la pieza (pieza.html).
  * Se usan con una mano y a pleno sol: letras grandes, botones altos, poco texto.
  */
 .enlace { background: none; border: 0; padding: 10px 0; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; color: var(--tinta-2); }

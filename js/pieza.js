@@ -1,4 +1,4 @@
-/* SenIA · La historia de una pieza: lo que ve quien escanea el QR.
+/* SelIA · La historia de una pieza: lo que ve quien escanea el QR.
  * Lee ?p=p1 (pieza de demostración), #h=1.… (creada en crear.html) o
  * ?w=CODIGO#h=1.… (creada por WhatsApp: la foto y las correcciones llegan del
  * servidor; si no responde, se muestra la historia que viaja en el QR).
@@ -55,7 +55,7 @@
   }
 
   function vacia() {
-    document.title = 'Historia no encontrada · SenIA';
+    document.title = 'Historia no encontrada · SelIA';
     raiz.innerHTML = `<section class="rota">
       <img src="img/web/tejido-hebra.webp" alt="">
       <div><h1>Este hilo se cortó.</h1>
@@ -79,7 +79,7 @@
     const alt = esc(d.foto ? 'Foto de ' + h.nombre : 'Imagen referencial: ' + tipo.t.toLowerCase());
     const corto = d.demo ? d.a.corto : h.autora.split(' ')[0];
     const titulo = h.nombre + ', de las manos de ' + h.autora;
-    document.title = titulo + ' · SenIA';
+    document.title = titulo + ' · SelIA';
 
     const datos = [
       h.horas ? `<li><b>${h.horas} h</b>de trabajo</li>` : '',
@@ -92,7 +92,7 @@
     raiz.innerHTML = `
     <section class="tapa${d.foto ? ' tapa--foto' : ''}">
       ${d.foto ? `<img class="tapa__img" src="${esc(d.foto)}" alt="${alt}">` : H.escena(d.demo ? d.p.img : tipo.img, `class="tapa__img" alt="${alt}"`)}
-      <a class="tapa__marca" href="index.html"><img src="img/Logo_vector.svg" alt="" width="28" height="30">SenIA</a>
+      <a class="tapa__marca" href="index.html"><img src="img/Logo_vector.svg" alt="" width="28" height="30">SelIA</a>
       <div class="tapa__in">
         <h1>${esc(h.nombre)}</h1>
         <p>De las manos de <b>${esc(h.autora)}</b>${h.comunidad ? '<br>en ' + esc(h.comunidad) : ''}</p>
@@ -137,7 +137,7 @@
     document.getElementById('pie').hidden = false;
     document.getElementById('pie-nota').textContent = d.demo
       ? 'Pieza de demostración: la persona y los datos son ficticios. Imágenes generadas con IA.'
-      : (d.foto ? '' : 'Imagen referencial generada con IA. ') + 'Esta historia la escribió quien creó el QR; SenIA no la ha verificado.';
+      : (d.foto ? '' : 'Imagen referencial generada con IA. ') + 'Esta historia la escribió quien creó el QR; SelIA no la ha verificado.';
 
     cablear(d, titulo, corto);
   }

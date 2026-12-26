@@ -17,7 +17,7 @@ export function config() {
     vozUrl: (v('TRANSCRIPCION_URL') || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
     vozClave: v('TRANSCRIPCION_CLAVE'),
     vozModelo: v('TRANSCRIPCION_MODELO') || 'whisper-large-v3-turbo',
-    url: (v('URL_PUBLICA') || 'https://senia-amazonia.vercel.app').replace(/\/$/, '') + '/',
+    url: (v('URL_PUBLICA') || 'https://selia-amazonia.vercel.app').replace(/\/$/, '') + '/',
   };
 }
 

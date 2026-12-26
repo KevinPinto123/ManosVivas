@@ -1,4 +1,4 @@
-/* SenIA · Crear el QR de una pieza en cuatro pantallas.
+/* SelIA · Crear el QR de una pieza en cuatro pantallas.
  * Una pregunta por pantalla, imágenes en vez de listas y dictado por voz si el
  * navegador lo permite. No hay registro ni servidor.
  */
@@ -163,7 +163,7 @@
     const antes = b.textContent;
     b.disabled = true; b.textContent = texto; $('error-4').textContent = '';
     try { await fn(); } catch (e) {
-      console.error('[SenIA] etiqueta', e);
+      console.error('[SelIA] etiqueta', e);
       $('error-4').textContent = 'No se pudo crear la etiqueta. Recarga la página e inténtalo otra vez: tu pieza quedó guardada abajo.';
     } finally { b.disabled = false; b.textContent = antes; }
   }

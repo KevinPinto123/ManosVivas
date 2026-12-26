@@ -1,4 +1,4 @@
-# Conectar SenIA con WhatsApp
+# Conectar SelIA con WhatsApp
 
 El programa ya está hecho. Para encenderlo hacen falta tres claves de Meta y una base de datos.
 Las claves se escriben en `.env.local`, que no se sube al repositorio. La contraseña de Facebook no
@@ -10,7 +10,7 @@ se usa en ningún paso de este proyecto.
 2. **Crear app**, elige el caso de uso de **WhatsApp** y el portafolio comercial **Nexo**.
 3. En **Configuración de la app → Básica** copia el **identificador** y la **clave secreta**.
 4. En esa misma pantalla, como política de privacidad pon
-   `https://senia-amazonia.vercel.app/privacidad.html`.
+   `https://selia-amazonia.vercel.app/privacidad.html`.
 
 **Crea una app nueva aunque Nexo ya tenga una.** Cada app manda sus mensajes a una sola dirección:
 si usas la que ya atiende a otro sistema, ese sistema deja de recibirlos. El conector lo revisa y se
@@ -18,7 +18,7 @@ detiene antes de cambiarlo.
 
 ## 2. Número y token
 
-1. En **WhatsApp → Configuración de la API** agrega el número de SenIA. Debe ser uno que no esté en
+1. En **WhatsApp → Configuración de la API** agrega el número de SelIA. Debe ser uno que no esté en
    uso en otra aplicación. Para probar sirve el número de prueba que da Meta.
 2. En https://business.facebook.com/settings abre **Usuarios del sistema**, crea uno y asígnale la
    app y la cuenta de WhatsApp con control total.
@@ -47,7 +47,7 @@ seis números que tú elijas.
 Al final, **publica la app** en el panel de Meta. Mientras no esté publicada, Meta no entrega los
 mensajes reales.
 
-Para comprobarlo, escribe «hola» al número. El botón «Escribirle a SenIA» aparece solo en la web.
+Para comprobarlo, escribe «hola» al número. El botón «Escribirle a SelIA» aparece solo en la web.
 
 ## Opcional
 
