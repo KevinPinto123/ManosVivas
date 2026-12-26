@@ -156,6 +156,31 @@ test('si cuando le preguntan la comunidad cuenta una venta, se anota igual', asy
   assert.match(texto((await foto(R)).at(-1)), /Ya tengo la foto/);
 });
 
+test('la comunidad dicha sola, justo después de cerrar el registro', async () => {
+  limpio(); const R = '51911111111';
+  await di(R, 'hola'); await di(R, 'Rosa'); await di(R, 'vendí 2 collares por 80');
+  assert.match(texto((await di(R, 'Urakusa'))[0]), /Anoté tu comunidad: \*Urakusa\*/);
+  // Solo vale para el mensaje siguiente: más tarde una palabra suelta no cambia la comunidad.
+  assert.match(texto((await di(R, 'Nazareth'))[0]), /No entendí/);
+  limpio(); await di(R, 'hola'); await di(R, 'Ana'); await di(R, 'vendí un bolso en 50');
+  assert.match(texto((await di(R, 'ok'))[0]), /De nada|No entendí|¿Qué quieres hacer/);
+});
+
+test('si escribe el nombre en vez de mandar la foto, sigue sin foto', async () => {
+  limpio(); const R = '51911111111'; await registrada(R);
+  await di(R, 'quiero crear una pieza');
+  const r = await di(R, 'Collar de huayruro');
+  assert.match(texto(r[0]), /Sigo sin foto con \*Collar de huayruro\*/);
+  assert.match(texto(r[1]), /Cuéntame su historia/);
+  await di(R, 'Semillas que recogí con mis hijas'); await di(R, '45'); await di(R, '3');
+  assert.match((await toca(R, 'publicar')).map(texto).join(' '), /w=[A-Z0-9]{6}/);
+  // Sin tipo reconocible, pregunta qué es; y «mis piezas» lo saca del paso.
+  await di(R, 'quiero crear una pieza');
+  assert.match(texto((await di(R, 'Regalo para mamá'))[0]), /¿Qué es la pieza\?/);
+  await di(R, 'quiero crear una pieza');
+  assert.match(texto((await di(R, 'mis piezas'))[0]), /Elige una pieza/);
+});
+
 test('montos dichos de forma natural', async () => {
   limpio(); const R = '51911111111'; await registrada(R);
   assert.match(texto((await di(R, 'gasté 12 en hilo'))[0]), /\*hilo\* por \*S\/12\*/);
@@ -228,9 +253,10 @@ test('pieza con foto: QR enviado, foto visible y la historia también va en el e
 test('nadie toca la pieza de otra persona', async () => {
   limpio(); const R = '51911111111'; const X = '51922222222';
   await registrada(R); const id = await conPieza(R); await registrada(X, 'Otra');
-  for (const b of ['editar:', 'quitarya:', 'qr:', 'mostrar:']) await toca(X, b + id);
+  for (const b of ['editar:', 'quitarya:', 'qr:', 'ocultar:']) await toca(X, b + id);
   assert.equal((await (await api(id)).json()).h.nombre, 'Collar rojo');
-  assert.equal((await (await publico.piezas()).json()).piezas.length, 0);
+  // Sin coordinadora sale en el Mercado al publicarla, y otra persona no la puede ocultar.
+  assert.equal((await (await publico.piezas()).json()).piezas.length, 1);
 });
 
 test('foto muy pesada y botones viejos no rompen nada', async () => {

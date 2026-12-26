@@ -30,6 +30,27 @@ const MENU = {
   ],
 };
 
+const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** «mis piezas», «ver piezas», «piezas». */
+export function pidePiezas(t) { return /^(?:mis|ver mis|ver) piezas$|^piezas$/.test(sinTildes(t).trim().replace(/[.!¡¿?]/g, '')); }
+/** El tipo de pieza por su nombre, si se nota: «Collar de huayruro» → collar. */
+export function tipoDe(t) {
+  const s = sinTildes(t);
+  if (/collar|gargantilla|chaquira/.test(s)) return 'collar';
+  if (/arete|pulsera|brazalete|anillo|tobillera/.test(s)) return 'aretes';
+  if (/bolso|bolsa|mochila|cartera|morral|shigra/.test(s)) return 'bolso';
+  if (/canast|cesta|cesto|abanico|pantalla/.test(s)) return 'canasta';
+  if (/ceramic|vasija|cantaro|olla|cuenco|plato|tinaja|mocahua/.test(s)) return 'ceramica';
+  if (/tejid|faja|chumbe|manta|telar|hamaca|chal|poncho|cushma|tela/.test(s)) return 'tejido';
+  return null;
+}
+/** Una o pocas palabras que pueden ser un lugar («Urakusa», «Santa María de Nieva»). */
+export function pareceLugar(t) {
+  const s = String(t || '').trim().replace(/[.!]+$/, '');
+  if (!s || s.length > 40 || /\d/.test(s) || s.split(/\s+/).length > 4 || !/^\p{L}/u.test(s)) return false;
+  return !/^(si|no|ok|okey|ya|bueno|vale|listo|claro|gracias|hola|nada|que|como|y|eh|ah|jaja+|ja|uhm|mmm+)$/.test(sinTildes(s));
+}
+
 export function fichaNueva(quien) {
   return {
     uid: nuevoId(12), tel: quien.tel || null, bsuid: quien.bsuid || null, perfil: recorta(quien.perfil, 40),
@@ -68,6 +89,7 @@ export function crearPieza(texto) {
 
 /** srv: { db, bajar, transcribir (o null), avisar(uid, respuesta, datosPlantilla?) } */
 export async function atender(p, e, srv) {
+  let faltaba = null; // lo pendiente del mensaje anterior (ver principal)
   const { db } = srv;
   const c = config();
   const U = nucleo().util;
@@ -103,6 +125,8 @@ export async function atender(p, e, srv) {
       return principal({ tipo: 'texto', texto: dicho });
     }
     p.oido = null;
+    // Lo que quedó pendiente del mensaje anterior vale solo para este.
+    faltaba = p.falta; delete p.falta;
     const texto = x.tipo === 'texto' ? x.texto.trim() : '';
     const limpio = U.limpiar(texto).replace(/[.!¡¿?]/g, '');
     const toca = x.tipo === 'boton' ? x.id : '';
@@ -168,7 +192,9 @@ export async function atender(p, e, srv) {
     if (x.tipo === 'imagen' || (texto && (crearPieza(texto) || /^(venta|gasto|marca|qr|pedidos|menu)$/.test(U.intencion(texto).id)))) {
       p.nombre = d.nombre; p.paso = null;
       const antes = d.luego ? await principal(d.luego) : [];
-      return [{ texto: `Listo, ${corto(p.nombre)}. Tu comunidad me la puedes decir cuando quieras: *soy de Nazareth*.` }].concat(antes, await principal(x));
+      const r = [{ texto: `Listo, ${corto(p.nombre)}. Tu comunidad me la puedes decir cuando quieras: *soy de Nazareth*.` }].concat(antes, await principal(x));
+      p.falta = 'comunidad';
+      return r;
     }
     if (texto) p.comunidad = recorta(texto.replace(/^\s*(?:soy\s+)?de\s+/i, '').replace(/[.!]+$/, ''), H.MAX.comunidad);
     else if (!(x.tipo === 'boton' && x.id === 'sin-comunidad')) return [comunidad];
@@ -180,11 +206,14 @@ export async function atender(p, e, srv) {
   /* --- texto libre --- */
   async function libre(texto) {
     if (esCoordinadora && U.limpiar(texto) === 'pendientes') return revisar();
+    const falta = faltaba;
     const lugar = /^\s*(?:mi comunidad es|soy de(?: la comunidad(?: de)?)?)\s+(.+)$/iu.exec(texto);
-    if (lugar) { p.comunidad = recorta(lugar[1].replace(/[.!]+$/, ''), H.MAX.comunidad); return [{ texto: `Anoté tu comunidad: *${p.comunidad}*. Saldrá en las piezas que publiques desde ahora.` }]; }
+    if (lugar) return anotarComunidad(lugar[1]);
     if (crearPieza(texto)) return boton('pieza');
-    if (/^(?:mis|ver mis|ver) piezas$|^piezas$/.test(U.limpiar(texto).replace(/[.!¡¿?]/g, ''))) return boton('piezas');
+    if (pidePiezas(texto)) return boton('piezas');
     const { id, numero } = U.intencion(texto);
+    // Justo después de «tu comunidad me la puedes decir cuando quieras», una palabra suelta es la comunidad.
+    if (falta === 'comunidad' && !p.comunidad && id === 'nada' && pareceLugar(texto)) return anotarComunidad(texto);
     const mapa = { resumen: 'resumen', qr: 'piezas', marca: 'pieza', mercado: 'mercado', pedidos: 'pedidos', avance: 'pedidos', humano: 'ayuda' };
     if (id === 'menu-numero') return boton(MENU.lista[numero - 1].id);
     if (id === 'venta') return venta(texto);
@@ -194,6 +223,11 @@ export async function atender(p, e, srv) {
     if (id === 'menu') return [MENU];
     if (id === 'saludo') return [{ ...MENU, texto: `Hola, ${corto(p.nombre)}. ¿Qué quieres hacer?` }];
     return [{ ...MENU, texto: 'No entendí eso. Puedes decirlo así: *vendí 2 collares por 80 soles*, mandarme la foto de una pieza o elegir una opción.' }];
+  }
+
+  function anotarComunidad(t) {
+    p.comunidad = recorta(String(t).replace(/^\s*(?:soy\s+)?de\s+/i, '').replace(/[.!]+$/, ''), H.MAX.comunidad);
+    return [{ texto: `Anoté tu comunidad: *${p.comunidad}*. Saldrá en las piezas que publiques desde ahora.` }];
   }
 
   async function boton(id) {
@@ -271,11 +305,27 @@ export async function atender(p, e, srv) {
         if (!(n > 0)) return null;
         return id === 'venta-monto' ? anotarVenta(d.que, d.cantidad, n) : anotarGasto(d.que, n);
       case 'venta-que': p.paso = null; return venta('vendí ' + texto.replace(/^\s*vend[ií]\s+/i, ''), d.monto);
-      case 'foto':
+      case 'foto': {
         // Si cambia de tema se le sigue, en vez de insistir con la foto.
-        if (!/^(nada|marca)$/.test(U.intencion(texto).id)) { p.paso = null; return null; }
-        return [{ texto: 'Estoy esperando la foto de la pieza.', botones: [b('sin-foto', 'Seguir sin foto'), b('cancelar', 'Cancelar')] }];
-      case 'tipo': return elegirTipo(d);
+        const tema = U.intencion(texto).id;
+        if (pidePiezas(texto) || /^\s*(?:mi comunidad es|soy de)\s/i.test(texto) || !/^(nada|marca)$/.test(tema)) { p.paso = null; return null; }
+        if (tema === 'marca' || crearPieza(texto) || !/\p{L}{2}/u.test(texto)) return [{ texto: 'Mándame la foto de la pieza, o escríbeme cómo se llama y sigo sin foto.', botones: [b('sin-foto', 'Seguir sin foto'), b('cancelar', 'Cancelar')] }];
+        // Escribió el nombre en vez de mandar la foto: se sigue sin foto.
+        const nueva = { id: await idLibre(), nueva: true, nombre: recorta(texto.replace(/[.!]+$/, ''), H.MAX.nombre) };
+        const tipo = tipoDe(texto);
+        if (!tipo) return elegirTipo(nueva);
+        p.paso = { id: 'tipo', datos: { ...nueva, tipo } };
+        const r = pedirDato();
+        r.unshift({ texto: `Sigo sin foto con *${nueva.nombre}*. Si después quieres foto, mándala y la creamos de nuevo.` });
+        return r;
+      }
+      case 'tipo': {
+        // Puede escribir el tipo en vez de tocar la lista, o cambiar de tema.
+        const t = tipoDe(texto) || (/^otr[oa]\b/.test(limpio) ? 'otro' : null);
+        if (t) { d.tipo = t; return pedirDato(); }
+        if (pidePiezas(texto) || crearPieza(texto) || U.intencion(texto).id !== 'nada') { await soltar(); return null; }
+        return elegirTipo(d);
+      }
       case 'nombre-pieza': d.nombre = recorta(texto, H.MAX.nombre); return pedirDato();
       case 'historia': {
         d.historia = recorta(texto, H.MAX.historia);
@@ -412,6 +462,10 @@ export async function atender(p, e, srv) {
       const coord = await db.uidDe(c.coordinadora);
       if (coord) await srv.avisar(coord, porMirar(z));
       r.push({ texto: 'La coordinadora la revisa antes de mostrarla en el Mercado. El QR ya funciona.' });
+    } else {
+      // Sin coordinadora nadie la revisaría: sale en el Mercado de una vez.
+      await db.mostrar(z.id);
+      if (!previa) r.push({ texto: `También ya sale en el Mercado: ${c.url}producto.html?id=${z.id}` });
     }
     return r;
   }

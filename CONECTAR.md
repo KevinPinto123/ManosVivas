@@ -4,60 +4,55 @@ El programa ya está hecho. Para encenderlo hacen falta tres claves de Meta y un
 Las claves se escriben en `.env.local`, que no se sube al repositorio. La contraseña de Facebook no
 se usa en ningún paso de este proyecto.
 
-## 1. Crear la app en Meta
+## Lo rápido: un solo comando
 
-1. Entra a https://developers.facebook.com/apps con la cuenta de Facebook que administra Nexo.
-2. **Crear app**, elige el caso de uso de **WhatsApp** y el portafolio comercial **Nexo**.
-3. En **Configuración de la app → Básica** copia el **identificador** y la **clave secreta**.
-4. En esa misma pantalla, como política de privacidad pon
-   `https://selia-amazonia.vercel.app/privacidad.html`.
-
-**Crea una app nueva aunque Nexo ya tenga una.** Cada app manda sus mensajes a una sola dirección:
-si usas la que ya atiende a otro sistema, ese sistema deja de recibirlos. El conector lo revisa y se
-detiene antes de cambiarlo.
-
-## 2. Número y token
-
-1. En **WhatsApp → Configuración de la API** agrega el número de SelIA. Debe ser uno que no esté en
-   uso en otra aplicación. Para probar sirve el número de prueba que da Meta.
-2. En https://business.facebook.com/settings abre **Usuarios del sistema**, crea uno y asígnale la
-   app y la cuenta de WhatsApp con control total.
-3. Genera su **token** sin vencimiento, con los permisos `whatsapp_business_messaging` y
-   `whatsapp_business_management`.
-
-## 3. Base de datos
-
-En Vercel, dentro del proyecto: **Storage → Create → Upstash for Redis** y conéctala al proyecto sin
-cambiar el prefijo. Vercel agrega solo `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
-
-## 4. Encender
+En una terminal de esta carpeta (PowerShell o la de VS Code):
 
 ```bash
-node herramientas/conectar.mjs              # la primera vez crea .env.local: complétalo y repite
-vercel link                                 # solo la primera vez
-node herramientas/conectar.mjs --vercel     # sube las claves a Vercel
-vercel --prod                               # publica con las claves
-node herramientas/conectar.mjs --activar    # Meta empieza a mandar los mensajes
+node herramientas/conectar.mjs --todo
 ```
 
-El primer comando muestra el nombre de la cuenta y el número que encontró. Confirma ahí que sea
-Nexo antes de seguir. Si avisa que el número no está activo, repítelo con `--registrar` y un PIN de
-seis números que tú elijas.
+Te pide las 3 claves (no se ven al pegarlas y se guardan solo en `.env.local`), las revisa con Meta,
+las sube a Vercel, vuelve a publicar el sitio y conecta el número con SelIA. También pregunta si los
+pedidos del Mercado van al agente y quién aprueba las piezas. Al terminar, escribe «hola» al número.
 
-Al final, **publica la app** en el panel de Meta. Mientras no esté publicada, Meta no entrega los
-mensajes reales.
+Si escribiste mal una clave: `node herramientas/conectar.mjs --claves` y luego `--todo` otra vez.
 
-Para comprobarlo, escribe «hola» al número. El botón «Escribirle a SelIA» aparece solo en la web.
+### Dónde está cada clave
+
+| Clave | Dónde |
+|---|---|
+| Identificador de la app | developers.facebook.com → la app → **Configuración → Básica** |
+| Clave secreta de la app | En la misma página → **Clave secreta** → Mostrar |
+| Token permanente | business.facebook.com → **Configuración → Usuarios del sistema** → Generar token, sin vencimiento, con `whatsapp_business_messaging` y `whatsapp_business_management` |
+
+SelIA usa la app y el número que antes atendía Traza Link (decidido el 26 de diciembre de 2026).
+Desde que se conecta, **Traza Link deja de recibir esos mensajes**. El nombre que ve la gente en
+WhatsApp se cambia en WhatsApp Manager → Números de teléfono → Perfil, y Meta lo revisa.
+
+La base de datos (Upstash Redis) ya está conectada al proyecto en Vercel.
+
+## Paso a paso, si prefieres
+
+```bash
+node herramientas/conectar.mjs                          # revisa las claves y muestra la cuenta y el número
+node herramientas/conectar.mjs --vercel                 # sube las claves a Vercel
+vercel redeploy selia-amazonia.vercel.app --target production   # publica con las claves
+node herramientas/conectar.mjs --activar --reemplazar   # Meta manda los mensajes a SelIA
+```
+
+Si avisa que el número no está activo, corre `--registrar` con un PIN de seis números que tú elijas.
+La app debe estar **publicada** en el panel de Meta; si no, Meta no entrega los mensajes reales.
 
 ## Opcional
 
 | Variable | Para qué |
 |---|---|
-| `COORDINADORA_TELEFONO` | Esa persona aprueba por WhatsApp qué piezas se ven en el Mercado. Sin ella, los QR funcionan pero el Mercado queda vacío. |
+| `COORDINADORA_TELEFONO` | Esa persona aprueba por WhatsApp qué piezas se ven en el Mercado (escribe *pendientes*). Sin ella, cada pieza sale en el Mercado apenas se publica. |
 | `TRANSCRIPCION_CLAVE` | Entender audios en castellano, con Groq u otro servicio compatible. Los audios se envían a ese servicio. |
 | `WHATSAPP_PLANTILLA_PEDIDO` | Avisar un pedido aunque la artesana lleve más de 24 horas sin escribir. La crea `conectar.mjs --plantilla`; Meta debe aprobarla y la cobra según su tarifa. |
 
-Después de cambiar alguna: `conectar.mjs --vercel` y `vercel --prod`.
+Después de cambiar alguna: `conectar.mjs --vercel` y vuelve a publicar.
 
 ## Si algo falla
 
