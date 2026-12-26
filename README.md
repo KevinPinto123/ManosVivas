@@ -12,16 +12,34 @@ conservan el nombre antiguo para no perder lo guardado.
 
 | Página | Para quién | Qué hace |
 |---|---|---|
-| `index.html` | Jurado y público | Presenta el proyecto |
+| `index.html` | Comprador | Mercado: buscar, filtrar, favoritos y bolsa de pedido por WhatsApp |
+| `producto.html?id=` | Comprador | Ficha de una pieza: precio fijado por la artesana, historia y pedido |
+| `artesana.html?id=` | Comprador | Perfil de una artesana con todas sus piezas |
+| `proyecto.html` | Jurado y público | Presenta el proyecto (la landing anterior) |
 | `crear.html` | Artesana | Crea el QR de una pieza en cuatro pasos, sin registro |
 | `pieza.html` | Comprador | Lo que se abre al escanear: historia, autora y reparto del precio |
-| `mercado.html` | Comprador | Piezas reales publicadas por WhatsApp |
 | `demo.html` | Jurado | Recorrido simulado: WhatsApp, app de la coordinadora y Mercado |
 | WhatsApp de SelIA | Artesana | Anota cuentas, crea el QR con foto y recibe pedidos |
 
+`mercado.html` solo redirige a `index.html#explorar`, para los enlaces viejos.
+
+## Cómo se compra
+
+No hay pasarela de pagos: cada artesana es independiente y cobra por su cuenta. La persona arma su
+bolsa con piezas de una o varias artesanas y la manda por WhatsApp **al número de SelIA**, con el
+código y el precio publicado de cada pieza. La web nunca muestra el número de una artesana. SelIA
+avisa a cada una; ella confirma y acuerdan pago (Yape, Plin, transferencia) y envío directamente.
+
+El número que recibe los pedidos sale de `/api/estado` (`pedidos`): primero `PEDIDOS_WHATSAPP` (un
+WhatsApp del equipo), si no el número del bot, si no `COORDINADORA_TELEFONO`. Sin ninguno, el botón
+explica que los pedidos se activan pronto. Con el bot conectado, un mensaje con varios códigos
+`#ABC123` ofrece cada pieza por separado.
+
+Las artesanas y piezas `p1`…`p12` son de muestra (ficticias) y se rotulan así. Las piezas que se
+publican por WhatsApp salen primero.
+
 El WhatsApp real está programado y probado contra un Meta simulado, pero todavía no tiene un número
-conectado. Para encenderlo, sigue [CONECTAR.md](CONECTAR.md). Mientras tanto, la web no muestra el
-botón de WhatsApp.
+conectado. Para encenderlo, sigue [CONECTAR.md](CONECTAR.md).
 
 ## Cómo abrirlo
 
@@ -71,7 +89,8 @@ Basta con `git push` a `main`: Vercel publica solo.
 ## Estructura
 
 ```
-index.html, crear.html, pieza.html, mercado.html, demo.html, privacidad.html
+index.html, producto.html, artesana.html   el Mercado (js/catalogo.js, js/tienda.js, css/tienda.css)
+proyecto.html, crear.html, pieza.html, demo.html, privacidad.html
 api/                direcciones del servidor: whatsapp, pieza, piezas, estado
 servidor/senia.mjs  el bot real: qué responde a cada mensaje
 servidor/webhook.mjs recibe de Meta, guarda y responde

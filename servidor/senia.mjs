@@ -119,8 +119,16 @@ export async function atender(p, e, srv) {
     }
     if (toca === 'borrar:si') { p.borrar = true; return [{ texto: 'Listo, borré todo. Si algún día quieres volver, escríbeme.' }]; }
 
-    const pedida = /#([2-9A-HJ-NP-Z]{6})(?![A-Z0-9])/i.exec(texto);
-    if (pedida) return verPieza(pedida[1].toUpperCase());
+    // Un pedido desde la bolsa del Mercado trae un código por pieza: se ofrece cada una.
+    const pedidas = [...new Set([...texto.matchAll(/#([2-9A-HJ-NP-Z]{6})(?![A-Z0-9])/gi)].map((m) => m[1].toUpperCase()))].slice(0, 5);
+    if (pedidas.length) {
+      let r = [];
+      for (const id of pedidas) r = r.concat(await verPieza(id, pedidas.length > 1));
+      return r;
+    }
+    if (/#P\d{1,2}(?![0-9])/i.test(texto)) {
+      return [{ texto: `Esas piezas son del catálogo de muestra, así que no hay una artesana detrás para atender el pedido. Las piezas reales que publiquen las artesanas aparecen primero en ${c.url}` }];
+    }
     if (toca.startsWith('pedir:')) return pedir(toca.slice(6));
     if (x.tipo === 'telefono') return enPaso('telefono') ? pedir(p.paso.datos.pieza) : [{ texto: 'Gracias, ya tengo tu número.' }];
 
@@ -194,7 +202,7 @@ export async function atender(p, e, srv) {
       case 'venta': await soltar(); return [{ texto: 'Cuéntame qué vendiste y por cuánto. Por ejemplo: *vendí 2 collares por 80 soles*.' }];
       case 'gasto': await soltar(); return [{ texto: 'Cuéntame qué compraste y cuánto pagaste. Por ejemplo: *compré hilo por 25 soles*.' }];
       case 'resumen': return [cuentas()];
-      case 'mercado': return [{ texto: `Este es el Mercado de SelIA. Puedes mandarlo a quien quieras:\n${c.url}mercado.html`, vista: true }];
+      case 'mercado': return [{ texto: `Este es el Mercado de SelIA. Puedes mandarlo a quien quieras:\n${c.url}`, vista: true }];
       case 'ayuda': return [{ texto: c.coordinadora && !esCoordinadora ? `Escríbele a la coordinadora aquí: https://wa.me/${c.coordinadora}` : 'Todavía no hay otra persona conectada a este chat. Escribe *menú* para ver en qué te puedo ayudar.' }];
       case 'deshacer': {
         const i = p.movs.findIndex((m) => m.id === x);
@@ -421,12 +429,12 @@ export async function atender(p, e, srv) {
   }
 
   /* --- pedidos --- */
-  async function verPieza(id) {
+  async function verPieza(id, varias) {
     const z = await db.pieza(id);
-    if (!z) return [{ texto: 'Esa pieza ya no está disponible. Mira otras aquí:\n' + c.url + 'mercado.html' }];
+    if (!z) return [{ texto: `La pieza #${id} ya no está disponible. Mira otras aquí:\n` + c.url }];
     if (z.uid === p.uid) return boton('ver:' + id);
     await soltar();
-    return [{ texto: `*${z.h.nombre}*, de las manos de ${z.h.autora}${z.h.precio ? ', ' + soles(z.h.precio) : ''}.\n\nSi la pides, le paso a ${corto(z.h.autora)} tu nombre y tu número para que se pongan de acuerdo. SelIA no cobra ni hace el envío.`, botones: [b('pedir:' + id, 'Sí, la quiero'), b('cancelar', 'No, gracias')] }];
+    return [{ texto: `*${z.h.nombre}*, de las manos de ${z.h.autora}${z.h.precio ? ', ' + soles(z.h.precio) : ''}.\n\nSi la pides, le paso a ${corto(z.h.autora)} tu nombre y tu número para que se pongan de acuerdo. SelIA no cobra ni hace el envío.`, botones: [b('pedir:' + id, 'Sí, la quiero'), b('cancelar', varias ? 'Esta no' : 'No, gracias')] }];
   }
   async function pedir(id) {
     const z = await db.pieza(id);
@@ -455,7 +463,7 @@ export async function atender(p, e, srv) {
     await db.guardarPedido({ ...x, estado: que === 'si' ? 'aceptado' : 'rechazado' });
     await srv.avisar(x.comprador, que === 'si'
       ? { texto: `${corto(x.autora)} aceptó tu pedido de *${x.nombre}*. Escríbele aquí: https://wa.me/${p.tel}` }
-      : { texto: `${corto(x.autora)} no puede atender tu pedido de *${x.nombre}* por ahora. Mira otras piezas: ${c.url}mercado.html` });
+      : { texto: `${corto(x.autora)} no puede atender tu pedido de *${x.nombre}* por ahora. Mira otras piezas: ${c.url}` });
     return [{ texto: que === 'si' ? `Aceptado. Escríbele a ${x.quien}: https://wa.me/${compra.tel}\n\nCuando te pague, cuéntame la venta y la anoto.` : 'Listo, le avisé que por ahora no puedes.' }];
   }
   async function misPedidos() {

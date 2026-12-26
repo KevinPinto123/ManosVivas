@@ -12,6 +12,8 @@ export function config() {
     graph: (v('GRAPH_URL') || 'https://graph.facebook.com/' + (v('GRAPH_VERSION') || 'v26.0')).replace(/\/$/, ''),
     plantilla: v('WHATSAPP_PLANTILLA_PEDIDO'),
     coordinadora: digitos(v('COORDINADORA_TELEFONO')),
+    // A dónde llegan los pedidos del Mercado: un WhatsApp del equipo mientras el bot no esté conectado.
+    pedidos: digitos(v('PEDIDOS_WHATSAPP')),
     redisUrl: v('KV_REST_API_URL') || v('UPSTASH_REDIS_REST_URL'),
     redisToken: v('KV_REST_API_TOKEN') || v('UPSTASH_REDIS_REST_TOKEN'),
     vozUrl: (v('TRANSCRIPCION_URL') || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),

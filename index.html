@@ -3,24 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SelIA · La historia viaja con la pieza</title>
-<meta name="description" content="SelIA pone un QR en cada pieza artesanal amazónica para que quien la compra conozca a quien la hizo.">
+<title>SelIA · Mercado de artesanías amazónicas</title>
+<meta name="description" content="Artesanías hechas a mano por mujeres de la Amazonía peruana, cada una con su historia. Elige, pide por WhatsApp y compra directo a quien la hizo.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SelIA · La historia viaja con la pieza">
-<meta property="og:description" content="Un QR en cada pieza. Al escanearlo, conoces a quien la hizo.">
+<meta property="og:title" content="SelIA · De tus manos al mundo">
+<meta property="og:description" content="Artesanías amazónicas con la historia de quien las hizo. Pides por WhatsApp, al precio que fijó cada artesana.">
 <meta property="og:image" content="https://selia-amazonia.vercel.app/img/portada.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#123F1B">
 <link rel="icon" type="image/svg+xml" href="img/Logo_vector.svg">
-<link rel="preload" as="image" href="img/web/portada.webp" media="(min-width: 761px)">
-<link rel="preload" as="image" href="img/web/portada-m.webp" media="(max-width: 760px)">
+<link rel="preload" as="image" href="img/web/bolso-ancha.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="img/web/bolso-alta.webp" media="(max-width: 760px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/tienda.css">
 <script>
-document.documentElement.classList.add('js');
 try {
   var t = localStorage.getItem('senia.tema');
   if (t === 'claro') document.documentElement.setAttribute('data-theme', 'light');
@@ -28,198 +27,131 @@ try {
 } catch (e) {}
 </script>
 </head>
-<body>
+<body data-pagina="inicio">
 
-<header class="cabecera">
+<a class="saltar" href="#explorar">Ir a las piezas</a>
+<header class="cabecera tienda-cab">
   <div class="cabecera__in">
-    <a class="marca" href="#inicio"><img src="img/Logo_vector.svg" alt="" width="34" height="36">SelIA</a>
-    <nav class="menu" aria-label="Secciones">
-      <a href="#piezas">Piezas</a>
-      <a href="#pasos">Cómo se crea</a>
-      <a href="#real">Qué es real</a>
-      <a href="demo.html">Demo</a>
-      <span id="menu-tema"></span>
-      <a class="btn btn--selva" href="crear.html">Crear un QR</a>
+    <a class="marca" href="index.html" aria-label="SelIA, inicio"><img src="img/Logo_vector.svg" alt="" width="34" height="36"><span>SelIA<small>De tus manos al mundo</small></span></a>
+    <nav class="tienda-nav" aria-label="Secciones">
+      <a href="#explorar">Explorar</a>
+      <a href="#artesanas">Artesanas</a>
+      <a href="#como">Cómo comprar</a>
+      <a href="proyecto.html">Conoce SelIA</a>
     </nav>
+    <form class="buscador" role="search" action="index.html">
+      <label class="solo-lectura" for="q">Buscar artesanías</label>
+      <input id="q" name="q" type="search" placeholder="Buscar artesanías…" autocomplete="off" enterkeyhint="search">
+      <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </form>
+    <div class="iconos">
+      <span id="menu-tema"></span>
+      <button class="icono" id="abrir-favs" type="button" aria-label="Mis favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.3A4.3 4.3 0 0112 7.6a4.3 4.3 0 017.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><b data-cuenta="favs" hidden></b></button>
+      <button class="icono" id="abrir-bolsa" type="button" aria-label="Mi bolsa de pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a1 1 0 01-1 .9H7.1a1 1 0 01-1-.9z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 016 0v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><b data-cuenta="bolsa" hidden></b></button>
+    </div>
   </div>
-  <!-- progreso de lectura: una semilla de huayruro corre por el hilo -->
-  <div class="hilo" aria-hidden="true"><i id="semilla"></i></div>
 </header>
 
-<main id="inicio">
-
-  <section class="portada">
-    <picture class="portada__fondo" data-par="0.18">
-      <source media="(max-width: 760px)" srcset="img/web/portada-m.webp">
-      <img src="img/web/portada.webp" alt="Manos de una artesana tejiendo fibra verde y crema en un telar, con el bosque detrás" fetchpriority="high">
+<main>
+  <section class="banner">
+    <picture class="banner__fondo">
+      <source media="(max-width: 760px)" srcset="img/web/bolso-alta.webp">
+      <img src="img/web/bolso-ancha.webp" alt="Bolso verde tejido a mano en fibra natural" fetchpriority="high">
     </picture>
-    <div class="portada__in">
-      <h1>
-        <span class="l"><span>La historia</span></span>
-        <span class="l"><span>viaja con</span></span>
-        <span class="l"><span>la pieza.</span></span>
-      </h1>
-      <p class="portada__lead">Un QR en cada artesanía amazónica. Lo escaneas y conoces a quien la hizo.</p>
+    <div class="banner__in">
+      <p class="banner__pre">Amazonía peruana · hecho a mano</p>
+      <h1>Artesanías con historia, directo de quien las hace.</h1>
+      <p class="banner__txt">Piezas de varias artesanas en un solo lugar. Eliges, pides por WhatsApp y pagas el precio que fijó cada una.</p>
       <div class="acciones">
-        <a class="btn btn--matcha" href="crear.html">Crear un QR</a>
-        <a class="btn btn--claro" href="pieza.html?p=p1">Ver una historia</a>
-      </div>
-    </div>
-    <div class="colgante" id="colgante">
-      <a class="colgante__tarjeta" href="pieza.html?p=p1" draggable="false" aria-label="Abrir la historia del collar de huayruro y achira">
-        <span class="colgante__ojal" aria-hidden="true"></span>
-        <img src="img/web/collar-800.webp" alt="" width="640" height="800" draggable="false">
-        <span class="colgante__qr" data-qr="p1"></span>
-        <b>Escanéame</b>
-      </a>
-      <svg class="colgante__cuerda" width="1" height="1" aria-hidden="true"><path d="M0 0V80"/><path d="M0 0V80"/></svg>
-    </div>
-  </section>
-
-  <!-- tres preguntas que hoy nadie responde -->
-  <section class="fijo preguntas" id="preguntas" aria-label="Lo que hoy no se sabe de una pieza">
-    <div class="fijo__marco">
-      <figure class="pregunta"><picture><source media="(max-width: 760px)" srcset="img/web/canasta-alta.webp"><img src="img/web/canasta-ancha.webp" alt="Canasta tejida en crema y verde" loading="lazy"></picture><h2>¿Quién la hizo?</h2></figure>
-      <figure class="pregunta"><picture><source media="(max-width: 760px)" srcset="img/web/cantaro-alta.webp"><img src="img/web/cantaro-ancha.webp" alt="Cántaro de cerámica en crema y verde" loading="lazy"></picture><h2>¿Dónde nació?</h2></figure>
-      <figure class="pregunta"><picture><source media="(max-width: 760px)" srcset="img/web/semillas-alta.webp"><img src="img/web/semillas-ancha.webp" alt="Collar de semillas rojas y negras sobre madera" loading="lazy"></picture><h2>¿Cuánto trabajo lleva?</h2></figure>
-    </div>
-  </section>
-
-  <!-- el tejido se vuelve QR -->
-  <section class="fijo trama" id="trama">
-    <div class="fijo__marco">
-      <div class="trama__texto">
-        <h2 id="trama-t">Un tejido guarda las respuestas.</h2>
-        <a class="btn btn--matcha" id="trama-ir" href="pieza.html?p=p1">Abrir la historia</a>
-      </div>
-      <canvas id="trama-lienzo" width="900" height="900" role="img" aria-label="Un tejido que se transforma en un código QR. El código abre la historia de un collar de huayruro."></canvas>
-    </div>
-  </section>
-
-  <section class="galeria" id="piezas">
-    <div class="galeria__cab">
-      <h2>Cada una tiene nombre.</h2>
-      <div class="galeria__flechas">
-        <button type="button" id="gal-ant" aria-label="Piezas anteriores"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" id="gal-sig" aria-label="Piezas siguientes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-    </div>
-    <ul class="tira" id="tira" tabindex="0" aria-label="Piezas con su historia"></ul>
-    <noscript><p class="galeria__aviso">Activa JavaScript para ver las piezas y sus códigos QR.</p></noscript>
-  </section>
-
-  <section class="pasos" id="pasos">
-    <h2 class="pasos__t rev">Tres pasos. Un minuto.</h2>
-    <div class="paneles">
-      <a class="panel" href="crear.html"><img src="img/web/bolso.webp" alt="Bolso tejido verde" loading="lazy"><span><b>1</b>Toma la foto</span></a>
-      <a class="panel" href="crear.html"><img src="img/web/rosa-800.webp" alt="Ilustración de una artesana de espaldas frente al río, separando semillas" loading="lazy"><span><b>2</b>Cuenta la historia con tu voz</span></a>
-      <a class="panel" href="crear.html"><img src="img/web/collar-800.webp" alt="Collar de semillas sobre madera" loading="lazy"><i class="panel__qr" data-qr="p1" aria-hidden="true"></i><span><b>3</b>Cuelga el QR</span></a>
-    </div>
-    <a class="btn btn--selva pasos__btn" href="crear.html">Crear mi primer QR</a>
-  </section>
-
-  <section class="reparto">
-    <img class="reparto__img" src="img/web/collar-detalle.webp" alt="Detalle de un collar de semillas rojas y negras" loading="lazy" data-par="0.1">
-    <div class="reparto__in rev">
-      <h2>S/40, a la vista.</h2>
-      <div class="barra" role="img" aria-label="De 40 soles: 11 de materiales, 6.50 de empaque, 10 por su trabajo y 12.50 de ganancia">
-        <i style="--w:27.5;--c:#BDD3A7"><b>S/11</b>Material</i>
-        <i style="--w:16.25;--c:#E8EDD6"><b>S/6.50</b>Empaque</i>
-        <i style="--w:25;--c:#90AD2E"><b>S/10</b>Su trabajo</i>
-        <i style="--w:31.25;--c:#FFCA39"><b>S/12.50</b>Su ganancia</i>
+        <a class="btn btn--matcha" href="#explorar">Explorar piezas</a>
+        <a class="btn btn--claro" href="#como">Cómo comprar</a>
       </div>
     </div>
   </section>
 
-  <section class="vivo" id="en-vivo">
-    <div class="vivo__texto">
-      <h2 class="rev">Vende por WhatsApp. Sabe cuánto ganó.</h2>
-      <ol class="vivo__fases">
-        <li class="fase" data-fase="0">Cuenta la venta</li>
-        <li class="fase" data-fase="1">Queda anotada</li>
-        <li class="fase" data-fase="2">Ve su ganancia</li>
-      </ol>
-      <div class="acciones">
-        <a class="btn btn--matcha" data-wsp="Hola" hidden>Escribirle a SelIA</a>
-        <a class="btn btn--claro" href="demo.html">Probar la demo</a>
+  <ul class="garantias" aria-label="Por qué comprar en SelIA">
+    <li><b>Precio justo y fijo</b><span>Lo pone cada artesana y es el mismo para todos.</span></li>
+    <li><b>Pides por WhatsApp</b><span>Sin cuentas ni contraseñas. Te responde una persona.</span></li>
+    <li><b>Cada pieza con su historia</b><span>Un QR te cuenta quién la hizo y con qué.</span></li>
+  </ul>
+
+  <section class="seccion" aria-labelledby="t-cat">
+    <div class="seccion__cab"><h2 id="t-cat">Categorías</h2></div>
+    <ul class="categorias" id="categorias"></ul>
+  </section>
+
+  <section class="seccion personal" id="favoritos" hidden aria-labelledby="t-fav">
+    <div class="seccion__cab"><h2 id="t-fav">Tus favoritos</h2></div>
+    <div id="favoritos-lista"></div>
+  </section>
+
+  <section class="seccion" id="explorar" aria-labelledby="t-exp">
+    <div class="seccion__cab">
+      <h2 id="t-exp">Explorar</h2>
+      <p class="resultado" id="resultado" role="status"></p>
+    </div>
+    <div class="filtros">
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
+      <div class="filtros__der">
+        <button class="limpiar" id="limpiar" type="button" hidden>Quitar filtros</button>
+        <label class="solo-lectura" for="orden">Ordenar</label>
+        <select id="orden">
+          <option value="destacadas">Destacadas</option>
+          <option value="menor">Menor precio</option>
+          <option value="mayor">Mayor precio</option>
+        </select>
       </div>
     </div>
-    <div class="telefono-m" id="telefono" role="img" aria-label="Conversación de ejemplo: la artesana escribe que vendió dos collares por 80 soles y el agente le muestra una ganancia de 25 soles">
-      <div class="telefono-m__barra"><img src="img/Logo_vector.svg" alt="" width="36" height="38"><div><b>SelIA</b><small id="tm-estado">en línea</small></div></div>
-      <div class="telefono-m__hilo" id="tm-hilo"></div>
-      <div class="telefono-m__pie"><div class="telefono-m__caja"><span id="tm-texto"></span><i class="cursor"></i></div>
-        <span class="telefono-m__enviar"><svg viewBox="0 0 20 20"><path d="M3 10l14-7-5 14-2-6z" fill="currentColor"/></svg></span></div>
-    </div>
+    <div id="piezas"><p class="cargando">Cargando piezas…</p></div>
+    <p class="nota-muestra" id="nota-muestra" hidden>Catálogo de muestra: estas artesanas y piezas son de ejemplo mientras se suman las primeras socias. Las piezas que las artesanas publiquen por WhatsApp aparecen primero.</p>
   </section>
 
-  <section class="monte">
-    <h2 class="rev">Sale del monte sin tumbarlo.</h2>
-    <div class="mosaico">
-      <figure class="m1"><img src="img/web/semillas-cuencos.webp" alt="Ilustración de cuencos con semillas" loading="lazy"><figcaption><b>Semillas</b>Las que ya cayeron</figcaption></figure>
-      <figure class="m2"><img src="img/web/tejido-hebra.webp" alt="Trama de fibra natural con una hebra suelta" loading="lazy"><figcaption><b>Chambira</b>Se corta el cogollo, no la palmera</figcaption></figure>
-      <figure class="m3"><img src="img/web/cesta.webp" alt="Borde de una cesta trenzada" loading="lazy"><figcaption><b>Tamshi</b>Liana que rebrota</figcaption></figure>
-      <figure class="m4"><img src="img/web/cuenco.webp" alt="Cuenco de cerámica" loading="lazy"><figcaption><b>Arcilla</b>De la orilla del río</figcaption></figure>
-      <figure class="m5"><img src="img/web/telar.webp" alt="Tejido en el telar" loading="lazy"><figcaption><b>Algodón nativo</b>De la chacra familiar</figcaption></figure>
-    </div>
+  <section class="seccion" id="artesanas" aria-labelledby="t-art">
+    <div class="seccion__cab"><h2 id="t-art">Conoce a las artesanas</h2><p>Cada una tiene su perfil con todas sus piezas.</p></div>
+    <ul class="artesanas" id="lista-artesanas"></ul>
   </section>
 
-  <section class="real" id="real">
-    <h2 class="rev">Qué es real y qué no.</h2>
-    <div class="real__cols">
-      <details open>
-        <summary>Ya funciona</summary>
-        <ul>
-          <li>Los QR se escanean con la cámara del teléfono y abren la historia.</li>
-          <li>Crear, descargar e imprimir la etiqueta, sin registro.</li>
-          <li>WhatsApp, app y mercado de la demo se actualizan entre sí.</li>
-          <li data-wsp hidden>El WhatsApp de SelIA responde, anota cuentas y crea el QR con la foto.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Es de ejemplo</summary>
-        <ul>
-          <li>La asociación, las artesanas, los compradores y los pedidos son ficticios.</li>
-          <li>Las comunidades existen, pero ninguna ha sido consultada.</li>
-          <li>Las imágenes se generaron con IA: no muestran piezas ni personas reales.</li>
-          <li>En la demo, WhatsApp, la lectura de fotos y la transcripción de audios están simulados.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Lo que sigue</summary>
-        <ul>
-          <li data-sin-wsp>Conectar el número de WhatsApp: el programa ya está hecho y probado.</li>
-          <li>Diez entrevistas con una asociación.</li>
-          <li>Un piloto de seis semanas por WhatsApp.</li>
-          <li>Medir el costo real de WhatsApp Business por artesana.</li>
-          <li>Todavía no hay convenios ni pilotos firmados.</li>
-        </ul>
-      </details>
-    </div>
+  <section class="seccion como-comprar" id="como" aria-labelledby="t-como">
+    <div class="seccion__cab"><h2 id="t-como">Cómo comprar</h2><p>SelIA no cobra comisión ni hace de intermediario en el pago.</p></div>
+    <ol class="pasos">
+      <li><b>Elige</b><span>Guarda en tu bolsa piezas de una o de varias artesanas.</span></li>
+      <li><b>Pide por WhatsApp</b><span>Tu pedido llega a SelIA con el código y el precio publicado de cada pieza.</span></li>
+      <li><b>La artesana confirma</b><span>Te dice si la tiene lista o cuánto tarda en hacerla.</span></li>
+      <li><b>Pago y envío directo</b><span>Lo acuerdan entre ustedes: Yape, Plin o transferencia, y envío por agencia.</span></li>
+    </ol>
   </section>
 
-  <section class="cierre">
-    <img src="img/web/rio-tarde.webp" alt="Ilustración de casas sobre pilotes junto a un río amazónico al atardecer" loading="lazy" data-par="0.12">
-    <div class="cierre__in">
-      <h2 class="rev">Que se sepa quién la hizo.</h2>
-      <div class="acciones">
-        <a class="btn btn--matcha" href="crear.html">Crear un QR</a>
-        <a class="btn btn--claro" href="mercado.html">Ver el Mercado</a>
-      </div>
+  <section class="seccion personal" id="vistos" hidden aria-labelledby="t-vis">
+    <div class="seccion__cab"><h2 id="t-vis">Viste hace poco</h2></div>
+    <div id="vistos-lista"></div>
+  </section>
+
+  <section class="vende" aria-labelledby="t-vende">
+    <img src="img/web/manos.webp" alt="Manos tejiendo fibra en un telar" loading="lazy">
+    <div>
+      <h2 id="t-vende">¿Haces artesanía?</h2>
+      <p>Publica tus piezas desde WhatsApp: mandas una foto, cuentas su historia y SelIA arma su ficha y su QR. También te ayuda a llevar tus ventas y gastos.</p>
+      <div class="acciones"><a class="btn btn--matcha" href="proyecto.html">Cómo funciona para artesanas</a><a class="btn btn--claro" href="crear.html">Crear el QR de una pieza</a></div>
     </div>
   </section>
 </main>
 
-<footer class="pie">
-  <span>SelIA · Prototipo para Impact Startup Competition 2027, reto Amazonía Viva</span>
-  <span>Datos ficticios. Imágenes generadas con IA. <a href="privacidad.html">Privacidad</a></span>
+<footer class="pie tienda-pie">
+  <div><b>SelIA</b> · De tus manos al mundo. Impact Startup Competition 2027 · Amazonía Viva.</div>
+  <nav aria-label="Más"><a href="proyecto.html">El proyecto</a><a href="demo.html">Demo de los agentes</a><a href="crear.html">Crear un QR</a><a href="privacidad.html">Privacidad</a></nav>
 </footer>
 
+<dialog class="bolsa" id="bolsa" aria-labelledby="t-bolsa">
+  <div class="bolsa__cab"><h2 id="t-bolsa">Tu bolsa</h2><button class="icono" id="cerrar-bolsa" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="bolsa__cuerpo" id="bolsa-cuerpo"></div>
+</dialog>
+<noscript><p style="padding:32px">El Mercado necesita JavaScript.</p></noscript>
+
 <script src="js/tema.js"></script>
-<script src="js/conexion.js"></script>
 <script src="js/semilla.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/historia.js"></script>
-<script src="js/colgante.js"></script>
-<script src="js/landing.js"></script>
+<script src="js/catalogo.js"></script>
+<script src="js/tienda.js"></script>
 </body>
 </html>

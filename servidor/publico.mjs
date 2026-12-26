@@ -9,8 +9,10 @@ const numero = () => (faltantes().length ? null : config().numero);
 const ver = (z) => ({ id: z.id, h: z.h, foto: z.foto });
 
 export function estado() {
-  const n = numero();
-  return json({ whatsapp: Boolean(n), numero: n, audio: Boolean(config().vozClave), guardado: hayDatos() });
+  const n = numero(); const c = config();
+  // Pedidos: el número del equipo si se configuró; si no, el del bot; si no, el de la coordinadora.
+  const pedidos = [c.pedidos, n, c.coordinadora].find((x) => /^\d{8,15}$/.test(x || '')) || null;
+  return json({ whatsapp: Boolean(n), numero: n, pedidos, audio: Boolean(c.vozClave), guardado: hayDatos() });
 }
 
 export async function pieza(peticion) {

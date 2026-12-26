@@ -36,7 +36,7 @@ window.MV = window.MV || {};
           <div class="heroe__acciones">
             <button class="boton" id="btn-demo">Iniciar demo guiada</button>
             <a class="boton boton--plano" href="crear.html" style="text-decoration:none;text-align:center">Crear un QR</a>
-            <a class="boton boton--plano" href="index.html" style="text-decoration:none;text-align:center">Volver a la landing</a>
+            <a class="boton boton--plano" href="proyecto.html" style="text-decoration:none;text-align:center">Volver al proyecto</a>
           </div>
         </div>
         <div class="bloque" style="position:relative;z-index:1">

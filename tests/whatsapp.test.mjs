@@ -59,7 +59,7 @@ globalThis.fetch = async (url, op = {}) => {
 };
 
 function limpio(extra = {}) {
-  for (const k of Object.keys(process.env)) if (/^(WHATSAPP|META|KV_|UPSTASH|TRANSCRIPCION|COORDINADORA|GRAPH|URL_PUBLICA)/.test(k)) delete process.env[k];
+  for (const k of Object.keys(process.env)) if (/^(WHATSAPP|META|KV_|UPSTASH|TRANSCRIPCION|COORDINADORA|GRAPH|URL_PUBLICA|PEDIDOS)/.test(k)) delete process.env[k];
   Object.assign(process.env, {
     SENIA_LOCAL: '1', WHATSAPP_TOKEN: 'token', WHATSAPP_PHONE_NUMBER_ID: 'TEL', META_APP_SECRET: 'secreto',
     WHATSAPP_VERIFY_TOKEN: 'verifica', WHATSAPP_NUMERO: '51999888777', URL_PUBLICA: 'https://selia.ejemplo', ...extra,
@@ -117,7 +117,7 @@ test('rechaza mensajes sin firma o con firma ajena', async () => {
 test('sin configurar no pierde mensajes: pide a Meta que reintente', async () => {
   limpio(); delete process.env.WHATSAPP_TOKEN;
   assert.equal((await pedir(aviso('51911111111', { type: 'text', text: { body: 'hola' } }))).status, 503);
-  assert.deepEqual(await (await publico.estado()).json(), { whatsapp: false, numero: null, audio: false, guardado: true });
+  assert.deepEqual(await (await publico.estado()).json(), { whatsapp: false, numero: null, pedidos: null, audio: false, guardado: true });
 });
 
 test('registro, venta, gasto y cuentas', async () => {
@@ -174,6 +174,23 @@ test('crear una pieza escribiendo, sin tocar el menú', async () => {
     await di(R, 'cancelar');
   }
   assert.match(texto((await di(R, 'mis piezas'))[0]), /Todavía no tienes piezas/);
+});
+
+test('el Mercado sabe a qué número mandar los pedidos', async () => {
+  limpio({ PEDIDOS_WHATSAPP: '+51 987 654 321' });
+  assert.equal((await (await publico.estado()).json()).pedidos, '51987654321');
+  limpio(); assert.equal((await (await publico.estado()).json()).pedidos, '51999888777');
+  limpio({ COORDINADORA_TELEFONO: COORD }); delete process.env.WHATSAPP_TOKEN;
+  assert.equal((await (await publico.estado()).json()).pedidos, COORD);
+});
+
+test('pedido desde la bolsa: ofrece cada pieza; las de muestra se explican', async () => {
+  limpio(); const R = '51911111111'; const Q = '51922222222';
+  await registrada(R); const a = await conPieza(R, 'Collar rojo'); const b = await conPieza(R, 'Canasta chica');
+  const r = await di(Q, `Hola SelIA, quiero hacer este pedido:\n1. Collar rojo · #${a}\n2. Canasta chica · #${b}\n3. Otra · #${a}`);
+  assert.equal(r.length, 2);
+  assert.deepEqual(r.map((m) => botones(m)[0]), ['pedir:' + a, 'pedir:' + b]);
+  assert.match(texto((await di(Q, 'Hola SelIA, quiero hacer este pedido:\n1. Collar · #P1'))[0]), /catálogo de muestra/);
 });
 
 test('si Meta repite un mensaje, la venta se anota una sola vez', async () => {

@@ -60,7 +60,7 @@
       <img src="img/web/tejido-hebra.webp" alt="">
       <div><h1>Este hilo se cortó.</h1>
       <p>El enlace llegó incompleto. Escanea otra vez el código, con buena luz y la etiqueta estirada.</p>
-      <div class="acciones"><a class="btn btn--matcha" href="index.html#piezas">Ver otras piezas</a></div></div>
+      <div class="acciones"><a class="btn btn--matcha" href="index.html#explorar">Ver otras piezas</a></div></div>
     </section>`;
   }
 
