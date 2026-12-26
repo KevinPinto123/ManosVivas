@@ -150,7 +150,7 @@ window.MV = window.MV || {};
           <div class="marca">
             <img class="marca__hoja" src="img/Logo_vector.svg" alt="" width="34" height="34">
             <div>
-              <div class="marca__nombre">Sen<span>IA</span></div>
+              <div class="marca__nombre">Sel<span>IA</span></div>
               <div class="marca__sub">Condorcanqui · Amazonas</div>
             </div>
           </div>
