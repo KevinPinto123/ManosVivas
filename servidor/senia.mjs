@@ -114,6 +114,8 @@ export async function atender(p, e, srv) {
       return [{ texto: 'No pude escuchar bien ese audio. Mándalo otra vez o escríbemelo.' }];
     }
     if (!texto) return [{ texto: 'El audio llegó sin voz. Mándalo otra vez, cerca del micrófono.' }];
+    // El transcriptor junta «vendí dos» en «vendidos» y «compré dos» en «compredos».
+    texto = texto.replace(/\bvend[ií]dos\s+(?=\p{L})/giu, 'vendí dos ').replace(/\bcompr[eé]dos\s+(?=\p{L})/giu, 'compré dos ');
     p.oido = texto.slice(0, 2000);
     return [{ texto: `Entendí:\n\n“${recorta(texto, 900)}”\n\n¿Está bien?`, botones: [b('oido:si', 'Sí, está bien'), b('oido:no', 'No, corregir')] }];
   }

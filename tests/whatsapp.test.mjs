@@ -11,7 +11,7 @@ import { nucleo } from '../servidor/nucleo.mjs';
 
 const COORD = '51900000009';
 const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-let enviados; let subidas; let caido; let redis; let n = 0; let vista = null;
+let enviados; let subidas; let caido; let redis; let n = 0; let vista = null; let voz = 'Vendí dos collares por ochenta soles.';
 
 /** Los límites de Meta: si un mensaje los pasa, la API real lo rechazaría. */
 function revisar(m) {
@@ -54,7 +54,7 @@ globalThis.fetch = async (url, op = {}) => {
   if (u.endsWith('/GRANDE')) return json({ url: 'https://lookaside.example/foto', mime_type: 'image/jpeg', file_size: 9e6 });
   if (u.endsWith('/VOZ')) return json({ url: 'https://lookaside.example/foto', mime_type: 'audio/ogg; codecs=opus', file_size: 7 });
   if (u.startsWith('https://lookaside.example/')) return new Response(JPG);
-  if (u.endsWith('/audio/transcriptions')) return json({ text: 'Vendí dos collares por ochenta soles.' });
+  if (u.endsWith('/audio/transcriptions')) return json({ text: voz });
   if (u.endsWith('/chat/completions')) {
     const q = JSON.parse(op.body);
     assert.match(q.messages[0].content[1].image_url.url, /^data:image\/jpeg;base64,/);
@@ -70,7 +70,7 @@ function limpio(extra = {}) {
     SENIA_LOCAL: '1', WHATSAPP_TOKEN: 'token', WHATSAPP_PHONE_NUMBER_ID: 'TEL', META_APP_SECRET: 'secreto',
     WHATSAPP_VERIFY_TOKEN: 'verifica', WHATSAPP_NUMERO: '51999888777', URL_PUBLICA: 'https://selia.ejemplo', ...extra,
   });
-  olvidarLocal(); enviados = []; subidas = []; caido = false; vista = null;
+  olvidarLocal(); enviados = []; subidas = []; caido = false; vista = null; voz = 'Vendí dos collares por ochenta soles.';
 }
 
 const pedir = (cuerpo, firma) => POST(new Request('https://selia.ejemplo/api/whatsapp', {
@@ -185,6 +185,13 @@ test('si escribe el nombre en vez de mandar la foto, sigue sin foto', async () =
   assert.match(texto((await di(R, 'Regalo para mamá'))[0]), /¿Qué es la pieza\?/);
   await di(R, 'quiero crear una pieza');
   assert.match(texto((await di(R, 'mis piezas'))[0]), /Elige una pieza/);
+});
+
+test('audio: «vendidos collares» se entiende como «vendí dos collares»', async () => {
+  limpio({ TRANSCRIPCION_CLAVE: 'k' }); const R = '51911111111'; await registrada(R);
+  voz = 'Hoy vendidos collares por 80 soles.';
+  assert.match(texto((await manda(R, { type: 'audio', audio: { id: 'VOZ' } }))[0]), /Hoy vendí dos collares por 80 soles/);
+  assert.match(texto((await toca(R, 'oido:si'))[0]), /\*2 collares\* por \*S\/80\*/);
 });
 
 test('con visión mira la foto: adivina el tipo y propone el nombre', async () => {
