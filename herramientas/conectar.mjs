@@ -152,10 +152,10 @@ if (env.TRANSCRIPCION_CLAVE) {
       const otro = modelos.find((m) => /whisper/.test(m));
       otro ? (anotar('TRANSCRIPCION_MODELO', otro), bien('Entiende audios (' + otro + ').')) : ojo('Tu cuenta de Groq no tiene un modelo de voz.');
     }
-    const vista = env.VISION_MODELO || 'meta-llama/llama-4-scout-17b-16e-instruct';
+    const vista = env.VISION_MODELO || 'qwen/qwen3.8-27b';
     if (modelos.includes(vista)) bien('Mira las fotos (' + vista + ').');
     else {
-      const otro = modelos.find((m) => /scout|maverick|vision|vl/i.test(m));
+      const otro = modelos.find((m) => /qwen3|scout|maverick|vision|vl/i.test(m));
       otro ? (anotar('VISION_MODELO', otro), bien('Mira las fotos (' + otro + ').')) : ojo('Tu cuenta de Groq no tiene un modelo de visión: las fotos se guardan pero no las mira.');
     }
   }

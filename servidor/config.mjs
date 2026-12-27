@@ -20,7 +20,7 @@ export function config() {
     vozClave: v('TRANSCRIPCION_CLAVE'),
     vozModelo: v('TRANSCRIPCION_MODELO') || 'whisper-large-v3-turbo',
     // Con la misma clave de Groq el agente también mira las fotos de las piezas.
-    vistaModelo: v('VISION_MODELO') || 'meta-llama/llama-4-scout-17b-16e-instruct',
+    vistaModelo: v('VISION_MODELO') || 'qwen/qwen3.8-27b',
     url: (v('URL_PUBLICA') || 'https://selia-amazonia.vercel.app').replace(/\/$/, '') + '/',
   };
 }
