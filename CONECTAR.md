@@ -49,7 +49,7 @@ La app debe estar **publicada** en el panel de Meta; si no, Meta no entrega los 
 | Variable | Para qué |
 |---|---|
 | `COORDINADORA_TELEFONO` | Esa persona aprueba por WhatsApp qué piezas se ven en el Mercado (escribe *pendientes*). Sin ella, cada pieza sale en el Mercado apenas se publica. |
-| `TRANSCRIPCION_CLAVE` | Entender audios en castellano, con Groq u otro servicio compatible. Los audios se envían a ese servicio. |
+| `TRANSCRIPCION_CLAVE` | Clave de Groq (console.groq.com/keys). Con ella el agente entiende audios en castellano y mira las fotos para reconocer la pieza y proponer su nombre. Audios y fotos se envían a Groq. |
 | `WHATSAPP_PLANTILLA_PEDIDO` | Avisar un pedido aunque la artesana lleve más de 24 horas sin escribir. La crea `conectar.mjs --plantilla`; Meta debe aprobarla y la cobra según su tarifa. |
 
 Después de cambiar alguna: `conectar.mjs --vercel` y vuelve a publicar.

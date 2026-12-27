@@ -254,6 +254,14 @@ export async function atender(p, e, srv) {
       case 'pieza': await soltar(); p.paso = { id: 'foto', datos: {} }; return [{ texto: 'Mándame una foto de la pieza. Que se vea entera y con buena luz.', botones: [b('sin-foto', 'Seguir sin foto'), b('cancelar', 'Cancelar')] }];
       case 'sin-foto': return enPaso('foto') ? elegirTipo({ id: await idLibre(), nueva: true }) : vencido();
       case 'tipo': if (!enPaso('tipo')) return vencido(); p.paso.datos.tipo = H.TIPOS[x] ? x : 'otro'; return pedirDato();
+      case 'sugerido': {
+        if (!enPaso('nombre-pieza') || !p.paso.datos.sugerido) return vencido();
+        const d = p.paso.datos; d.nombre = d.sugerido; delete d.sugerido; return pedirDato();
+      }
+      case 'otro-tipo': {
+        if (!p.paso || !['nombre-pieza', 'historia', 'precio', 'horas'].includes(p.paso.id) || !p.paso.datos.nueva) return vencido();
+        const d = p.paso.datos; delete d.sugerido; delete d.tipo; return elegirTipo(d);
+      }
       case 'saltar': if (!p.paso || p.paso.id !== x) return vencido(); p.paso.datos[x] = ''; return pedirDato();
       case 'publicar': return enPaso('revisar') ? publicar() : vencido();
       case 'corregir':
@@ -326,7 +334,10 @@ export async function atender(p, e, srv) {
         if (pidePiezas(texto) || crearPieza(texto) || U.intencion(texto).id !== 'nada') { await soltar(); return null; }
         return elegirTipo(d);
       }
-      case 'nombre-pieza': d.nombre = recorta(texto, H.MAX.nombre); return pedirDato();
+      case 'nombre-pieza':
+        // «sí», «ok», «ese»: acepta el nombre que propuso la visión.
+        d.nombre = d.sugerido && /^(si|ok|okey|dale|ese|esta bien|me gusta|perfecto|listo|bien|claro)( .*)?$/.test(limpio) ? d.sugerido : recorta(texto, H.MAX.nombre);
+        delete d.sugerido; return pedirDato();
       case 'historia': {
         d.historia = recorta(texto, H.MAX.historia);
         const largo = Array.from(texto).length > H.MAX.historia;
@@ -419,7 +430,25 @@ export async function atender(p, e, srv) {
     await db.guardarFoto(d.id, { mime: f.mime, b64: f.datos.toString('base64') });
     const pie = recorta(x.pie, H.MAX.nombre);
     if (pie) d.nombre = pie;
-    return elegirTipo(d);
+    // Si hay visión, mira la foto: adivina el tipo y propone un nombre. Si falla, se pregunta como siempre.
+    let v = null;
+    if (srv.mirar) { try { v = await srv.mirar(f); } catch (err) { console.error('[SelIA] visión:', err.message); } }
+    if (!v || !v.artesania || v.tipo === 'otro') {
+      const r = elegirTipo(d);
+      if (v && !v.artesania) r.unshift({ texto: 'Guardé la foto. No estoy segura de que sea una pieza hecha a mano; si lo es, sigamos.' });
+      return r;
+    }
+    d.tipo = v.tipo;
+    const veo = v.veo ? `Veo ${v.veo.replace(/^veo\s+/i, '').replace(/[.]+$/, '')}. ` : '';
+    if (d.nombre || !v.nombre) {
+      p.paso = { id: 'tipo', datos: d };
+      const r = pedirDato();
+      r.unshift({ texto: `Ya tengo la foto. ${veo}La guardo como *${H.TIPOS[v.tipo].t.toLowerCase()}*.`, botones: [b('otro-tipo', 'Es otra cosa')] });
+      return r;
+    }
+    d.sugerido = recorta(v.nombre, H.MAX.nombre);
+    p.paso = { id: 'nombre-pieza', datos: d };
+    return [{ texto: `Ya tengo la foto. ${veo}\n\n¿Cómo se llama? Escríbelo, o si te gusta este nombre tócalo:\n*${d.sugerido}*`, botones: [b('sugerido', 'Usar este nombre'), b('otro-tipo', 'Es otra cosa')] }];
   }
   function elegirTipo(d) {
     p.paso = { id: 'tipo', datos: d };

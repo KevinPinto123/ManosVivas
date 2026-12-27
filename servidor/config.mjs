@@ -19,6 +19,8 @@ export function config() {
     vozUrl: (v('TRANSCRIPCION_URL') || 'https://api.groq.com/openai/v1').replace(/\/$/, ''),
     vozClave: v('TRANSCRIPCION_CLAVE'),
     vozModelo: v('TRANSCRIPCION_MODELO') || 'whisper-large-v3-turbo',
+    // Con la misma clave de Groq el agente también mira las fotos de las piezas.
+    vistaModelo: v('VISION_MODELO') || 'meta-llama/llama-4-scout-17b-16e-instruct',
     url: (v('URL_PUBLICA') || 'https://selia-amazonia.vercel.app').replace(/\/$/, '') + '/',
   };
 }

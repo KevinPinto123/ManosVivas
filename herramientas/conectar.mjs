@@ -135,6 +135,32 @@ if (!env.WHATSAPP_VERIFY_TOKEN) anotar('WHATSAPP_VERIFY_TOKEN', randomBytes(24).
 bien('SelIA usará el ' + elegido.display_phone_number + '.');
 const sinRegistrar = elegido.platform_type && elegido.platform_type !== 'CLOUD_API';
 
+/* --- audios y fotos (Groq) --- */
+if (env.TRANSCRIPCION_CLAVE) {
+  console.log('\nAudios y fotos');
+  const url = (env.TRANSCRIPCION_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
+  let modelos = null;
+  try {
+    const r = await fetch(url + '/models', { headers: { Authorization: 'Bearer ' + env.TRANSCRIPCION_CLAVE }, signal: AbortSignal.timeout(15000) });
+    if (r.status === 401) alto('TRANSCRIPCION_CLAVE no es correcta. Copia otra vez la clave de console.groq.com/keys.');
+    if (r.ok) modelos = ((await r.json()).data || []).map((m) => m.id);
+  } catch (e) { ojo('No pude revisar la clave de Groq: ' + e.message); }
+  if (modelos) {
+    const voz = env.TRANSCRIPCION_MODELO || 'whisper-large-v3-turbo';
+    if (modelos.includes(voz)) bien('Entiende audios (' + voz + ').');
+    else {
+      const otro = modelos.find((m) => /whisper/.test(m));
+      otro ? (anotar('TRANSCRIPCION_MODELO', otro), bien('Entiende audios (' + otro + ').')) : ojo('Tu cuenta de Groq no tiene un modelo de voz.');
+    }
+    const vista = env.VISION_MODELO || 'meta-llama/llama-4-scout-17b-16e-instruct';
+    if (modelos.includes(vista)) bien('Mira las fotos (' + vista + ').');
+    else {
+      const otro = modelos.find((m) => /scout|maverick|vision|vl/i.test(m));
+      otro ? (anotar('VISION_MODELO', otro), bien('Mira las fotos (' + otro + ').')) : ojo('Tu cuenta de Groq no tiene un modelo de visión: las fotos se guardan pero no las mira.');
+    }
+  }
+} else if (todo) ojo('\nSin TRANSCRIPCION_CLAVE el agente no entiende audios ni mira fotos. Ver CONECTAR.md.');
+
 /* --- 3. acciones --- */
 if (pide('registrar')) {
   const pin = args[args.indexOf('--registrar') + 1];
@@ -156,7 +182,7 @@ if (todo && process.stdin.isTTY && !env.COORDINADORA_TELEFONO && env.COORDINADOR
 if (pide('vercel')) {
   console.log('\nVercel');
   const lista = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_NUMERO', 'WHATSAPP_VERIFY_TOKEN', 'META_APP_SECRET',
-    'COORDINADORA_TELEFONO', 'TRANSCRIPCION_CLAVE', 'TRANSCRIPCION_URL', 'TRANSCRIPCION_MODELO', 'WHATSAPP_PLANTILLA_PEDIDO'].filter((k) => env[k]);
+    'COORDINADORA_TELEFONO', 'TRANSCRIPCION_CLAVE', 'TRANSCRIPCION_URL', 'TRANSCRIPCION_MODELO', 'VISION_MODELO', 'WHATSAPP_PLANTILLA_PEDIDO'].filter((k) => env[k]);
   for (const k of lista) {
     // El valor va por la entrada del programa, no por la línea de comandos.
     const r = vercel(`env add ${k} production --force`, { input: env[k] });

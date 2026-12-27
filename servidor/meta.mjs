@@ -123,6 +123,33 @@ export async function bajar(media, maximo) {
   return { datos, mime: String(mime || '').split(';')[0] };
 }
 
+const TIPOS_VISTA = ['collar', 'aretes', 'tejido', 'bolso', 'canasta', 'ceramica', 'otro'];
+/** Mira la foto de una pieza: qué tipo es y un nombre corto. Servicio compatible con /chat/completions. */
+export async function mirar(foto) {
+  const c = config();
+  // Groq acepta imágenes de hasta 4 MB en base64; una foto más pesada se pregunta como siempre.
+  if (foto.datos.length > 3 * 1024 * 1024) throw new Error('foto muy pesada para la visión');
+  const pedido = {
+    model: c.vistaModelo, temperature: 0.2, max_completion_tokens: 200, response_format: { type: 'json_object' },
+    messages: [{ role: 'user', content: [
+      { type: 'text', text: 'Eres asistente de artesanas de la Amazonía peruana. Mira la foto y responde solo JSON: ' +
+        '{"artesania": true|false, "tipo": uno de ' + JSON.stringify(TIPOS_VISTA) + ', "nombre": nombre corto en castellano para venderla, máximo 40 letras, ' +
+        'por ejemplo "Collar de semillas rojas", "veo": qué se ve, máximo 80 letras}. «aretes» incluye pulseras. «tejido» incluye fajas, mantas y telares. ' +
+        'No inventes la comunidad ni el material si no se nota.' },
+      { type: 'image_url', image_url: { url: 'data:' + (foto.mime || 'image/jpeg') + ';base64,' + foto.datos.toString('base64') } },
+    ] }],
+  };
+  const r = await fetch(c.vozUrl + '/chat/completions', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + c.vozClave, 'Content-Type': 'application/json' },
+    body: JSON.stringify(pedido), signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) throw new Error('La visión respondió ' + r.status);
+  const d = JSON.parse((await r.json()).choices[0].message.content);
+  const tipo = TIPOS_VISTA.includes(d.tipo) ? d.tipo : 'otro';
+  const limpia = (t, n) => Array.from(String(t || '').replace(/[*_~`"«»]/g, '').replace(/\s+/g, ' ').trim()).slice(0, n).join('');
+  return { artesania: d.artesania !== false, tipo, nombre: limpia(d.nombre, 40), veo: limpia(d.veo, 80) };
+}
+
 /** Audio a texto, con cualquier servicio compatible con /audio/transcriptions. */
 export async function transcribir(audio) {
   const c = config();

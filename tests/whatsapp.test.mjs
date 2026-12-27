@@ -11,7 +11,7 @@ import { nucleo } from '../servidor/nucleo.mjs';
 
 const COORD = '51900000009';
 const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-let enviados; let subidas; let caido; let redis; let n = 0;
+let enviados; let subidas; let caido; let redis; let n = 0; let vista = null;
 
 /** Los límites de Meta: si un mensaje los pasa, la API real lo rechazaría. */
 function revisar(m) {
@@ -55,6 +55,12 @@ globalThis.fetch = async (url, op = {}) => {
   if (u.endsWith('/VOZ')) return json({ url: 'https://lookaside.example/foto', mime_type: 'audio/ogg; codecs=opus', file_size: 7 });
   if (u.startsWith('https://lookaside.example/')) return new Response(JPG);
   if (u.endsWith('/audio/transcriptions')) return json({ text: 'Vendí dos collares por ochenta soles.' });
+  if (u.endsWith('/chat/completions')) {
+    const q = JSON.parse(op.body);
+    assert.match(q.messages[0].content[1].image_url.url, /^data:image\/jpeg;base64,/);
+    if (vista === 'falla') return json({ error: 'caído' }, 500);
+    return json({ choices: [{ message: { content: JSON.stringify(vista) } }] });
+  }
   throw new Error('petición no prevista: ' + u);
 };
 
@@ -64,7 +70,7 @@ function limpio(extra = {}) {
     SENIA_LOCAL: '1', WHATSAPP_TOKEN: 'token', WHATSAPP_PHONE_NUMBER_ID: 'TEL', META_APP_SECRET: 'secreto',
     WHATSAPP_VERIFY_TOKEN: 'verifica', WHATSAPP_NUMERO: '51999888777', URL_PUBLICA: 'https://selia.ejemplo', ...extra,
   });
-  olvidarLocal(); enviados = []; subidas = []; caido = false;
+  olvidarLocal(); enviados = []; subidas = []; caido = false; vista = null;
 }
 
 const pedir = (cuerpo, firma) => POST(new Request('https://selia.ejemplo/api/whatsapp', {
@@ -179,6 +185,30 @@ test('si escribe el nombre en vez de mandar la foto, sigue sin foto', async () =
   assert.match(texto((await di(R, 'Regalo para mamá'))[0]), /¿Qué es la pieza\?/);
   await di(R, 'quiero crear una pieza');
   assert.match(texto((await di(R, 'mis piezas'))[0]), /Elige una pieza/);
+});
+
+test('con visión mira la foto: adivina el tipo y propone el nombre', async () => {
+  limpio({ TRANSCRIPCION_CLAVE: 'k' }); const R = '51911111111'; await registrada(R);
+  vista = { artesania: true, tipo: 'collar', nombre: 'Collar de semillas **rojas**', veo: 'un collar de semillas rojas y negras' };
+  const r = await foto(R);
+  assert.match(texto(r[0]), /Veo un collar de semillas rojas y negras/);
+  assert.match(texto(r[0]), /\*Collar de semillas rojas\*/);
+  assert.deepEqual(botones(r[0]), ['sugerido', 'otro-tipo']);
+  assert.match(texto((await toca(R, 'sugerido'))[0]), /Cuéntame su historia/);
+  await di(R, 'La hice con mi abuela'); await di(R, '40'); await di(R, '2');
+  assert.match(texto((await toca(R, 'publicar'))[0]), /Ya está publicada/);
+  // «sí» acepta la propuesta; «Es otra cosa» vuelve a preguntar el tipo.
+  await foto(R); assert.match(texto((await di(R, 'sí'))[0]), /Cuéntame su historia/);
+  await foto(R); assert.match(texto((await toca(R, 'otro-tipo'))[0]), /¿Qué es la pieza\?/);
+  // Si la visión falla o no ve artesanía, sigue como siempre.
+  vista = 'falla'; assert.match(texto((await foto(R))[0]), /Ya tengo la foto. ¿Qué es la pieza\?/);
+  vista = { artesania: false, tipo: 'otro', nombre: '', veo: 'un recibo' };
+  assert.match(texto((await foto(R))[0]), /No estoy segura/);
+  // Con el nombre en el pie de foto, solo confirma el tipo.
+  vista = { artesania: true, tipo: 'canasta', nombre: 'Canasta', veo: 'una canasta' };
+  const c = await foto(R, 'FOTO', 'Panera de tamshi');
+  assert.match(texto(c[0]), /La guardo como \*canasta\*/);
+  assert.match(texto(c[1]), /Cuéntame su historia/);
 });
 
 test('montos dichos de forma natural', async () => {

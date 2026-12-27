@@ -1,7 +1,7 @@
 /* Recibe los avisos de Meta, guarda y responde. */
 import { config, faltantes } from './config.mjs';
 import { datos } from './datos.mjs';
-import { firmaValida, leerAviso, enviar, leido, bajar, transcribir } from './meta.mjs';
+import { firmaValida, leerAviso, enviar, leido, bajar, transcribir, mirar } from './meta.mjs';
 import { atender, fichaNueva } from './senia.mjs';
 
 const DIA = 24 * 3600000;
@@ -46,7 +46,7 @@ async function uno({ id, quien, e }) {
     if (e.tipo !== 'cambio') leido(id);
 
     const srv = {
-      db, bajar, transcribir: c.vozClave ? transcribir : null,
+      db, bajar, transcribir: c.vozClave ? transcribir : null, mirar: c.vozClave ? mirar : null,
       /** true si le llega ahora; false si queda esperando a que escriba. */
       async avisar(uid, r, datosPlantilla) {
         const otra = await db.persona(uid);
