@@ -116,7 +116,17 @@ for (const id of cuentas) {
     l.forEach((x) => { console.log(`    ${x.display_phone_number}  ${x.verified_name || 'sin nombre'}  id ${x.id}`); numeros.push({ ...x, cuenta: id }); });
   } catch (e) { ojo('No pude abrir la cuenta ' + id + ': ' + e.message); }
 }
-const elegido = env.WHATSAPP_PHONE_NUMBER_ID ? numeros.find((x) => x.id === env.WHATSAPP_PHONE_NUMBER_ID) : numeros.length === 1 && numeros[0];
+let elegido = env.WHATSAPP_PHONE_NUMBER_ID ? numeros.find((x) => x.id === env.WHATSAPP_PHONE_NUMBER_ID) : numeros.length === 1 && numeros[0];
+if (!elegido && numeros.length > 1 && process.stdin.isTTY) {
+  // Varios números (por ejemplo, el de prueba de Meta y uno real): que elija.
+  console.log('\n  ¿Qué número usará SelIA?');
+  numeros.forEach((x, i) => console.log(`    ${i + 1}. ${x.display_phone_number}  ${x.verified_name || ''}`));
+  for (;;) {
+    const r = Number(await preguntar('  Escribe el número de la lista (1, 2…): '));
+    if (numeros[r - 1]) { elegido = numeros[r - 1]; break; }
+    ojo('Elige uno de la lista.');
+  }
+}
 if (!elegido) alto(numeros.length ? 'Copia el id del número que usará SelIA en WHATSAPP_PHONE_NUMBER_ID.' : 'Esa cuenta no tiene ningún número. Agrega uno en WhatsApp Manager.');
 anotar('WHATSAPP_PHONE_NUMBER_ID', elegido.id);
 anotar('WHATSAPP_BUSINESS_ACCOUNT_ID', elegido.cuenta);
